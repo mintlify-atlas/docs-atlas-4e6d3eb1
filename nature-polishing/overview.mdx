@@ -1,0 +1,60 @@
+---
+title: "nature-polishing: Academic prose at Nature standard"
+description: "Transform draft academic text into Nature-style prose with 25 rules covering sentence length, hedging, tense, vocabulary, citations, and British English."
+---
+
+The `nature-polishing` skill transforms draft academic text — including Chinese-to-English translation — into prose that matches *Nature* journal standards. It applies 25 rules derived from systematic analysis of five *Nature* (s41586) papers and a graduate-level scientific English writing course, covering everything from sentence architecture to citation integrity and overclaim detection. The result is copy-paste-ready plain text with a concise summary of every change made.
+
+## Core rule domains
+
+Six domain areas govern the full set of 25 rules:
+
+| Domain | What it controls |
+|--------|-----------------|
+| **Sentence length** | Every sentence ≤ 30 words; iterative splitting; last sentence receives the same scrutiny as the first |
+| **Hedging calibration** | Claim strength matched to evidence level: *demonstrate* → *suggest* → *may reflect* |
+| **Section tense** | Results use past tense with quantitative detail; Discussion uses hedging and mechanism/implication language |
+| **Citation integrity** | Four attribution types (Support, Borrow, Contrast/Positioning, Reproduce); cite only sources personally verified |
+| **Overclaim detection** | Flags absolute claims, unwarranted causal language, scope expansion, and unverified "first" claims |
+| **British English** | Nature house style: *signalling*, *colour*, *analyse*, *programme*, *behaviour*, *centre*, *defence* |
+
+## When to use
+
+Activate the skill by including any of the following in your request:
+
+- `"Polish this in Nature style"`
+- `"Rewrite this paragraph for a Nature paper"`
+- `"Translate and polish this draft"`
+- `"Check the hedging and sentence length"`
+- `"Make this sound like Nature"`
+
+Suitable tasks include polishing Chinese-language academic drafts into publishable English, refining existing English text to *Nature*-tier style, structural revision of any manuscript section, title and abstract redrafting before submission, and language revision during peer-review response.
+
+## Key output format
+
+Every polishing response returns:
+
+1. **Polished text as plain prose** — not in a code block or blockquote; ready to paste directly into a manuscript
+2. **Change summary** — 3–5 bullet points describing what was altered and why
+3. **Structural note** — if sentence splitting or section realignment was performed, a brief explanation is included
+
+## Explore this section
+
+<CardGroup cols={2}>
+  <Card title="Writing rules" icon="list-check" href="/nature-polishing/writing-rules">
+    All 25 rules explained — sentence architecture, section-specific conventions, hedging, vocabulary, citation standards, and overclaim detection.
+  </Card>
+  <Card title="12-step workflow" icon="arrows-spin" href="/nature-polishing/workflow">
+    Apply the skill to any manuscript section using the iterative 12-step polishing workflow.
+  </Card>
+  <Card title="Style conventions" icon="book" href="/nature-polishing/style-conventions">
+    British English spelling, article usage, abbreviation rules, number formatting, and Nature house style details.
+  </Card>
+  <Card title="Contributing" icon="code-branch" href="/contributing/adding-a-skill">
+    Add your own skill to the Nature Skills collection.
+  </Card>
+</CardGroup>
+
+<Note>
+  This skill is derived from close reading of five *Nature* (s41586, 2026) papers and a graduate-level scientific English writing course. Rules cover sentence architecture, section-specific conventions, citation practice, British English, *Nature* house style, overclaim detection, and AI usage ethics. It is not an official *Nature* Publishing Group product.
+</Note>

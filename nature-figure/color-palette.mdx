@@ -1,0 +1,306 @@
+---
+title: "Colour palettes for Nature matplotlib figures"
+description: "PALETTE, PALETTE_NMI_PASTEL, domain-specific palettes for imaging and clinical figures, DEFAULT_COLORS lists, and luminance-aware text colour helpers."
+---
+
+The nature-figure skill ships two palette systems. **`PALETTE`** is a semantic system where each colour carries an explicit scientific role — hero method, positive variant, baseline, reference. **`PALETTE_NMI_PASTEL`** is a low-saturation family system designed for dense multi-panel figures where visual unity across all panels matters more than maximum hue separation. Choose one system per figure and apply it consistently across every panel.
+
+## PALETTE
+
+```python
+PALETTE = {
+    # Primary / hero method
+    "blue_main":      "#0F4D92",
+    "blue_secondary": "#3775BA",
+
+    # Positive / improvement shades
+    "green_1": "#DDF3DE",
+    "green_2": "#AADCA9",
+    "green_3": "#8BCF8B",
+
+    # Baseline / contrast
+    "red_1":      "#F6CFCB",
+    "red_2":      "#E9A6A1",
+    "red_strong": "#B64342",
+
+    # Neutral support
+    "neutral_light": "#CFCECE",
+    "neutral_mid":   "#767676",
+    "neutral_dark":  "#4D4D4D",
+    "neutral_black": "#272727",
+
+    # Accent (use sparingly)
+    "gold":    "#FFD700",
+    "teal":    "#42949E",
+    "violet":  "#9A4D8E",
+    "magenta": "#EA84DD",
+}
+```
+
+### Semantic mapping
+
+Each key maps to a fixed scientific role. Apply this mapping consistently across every panel in the figure.
+
+| Key | Hex | Role |
+|-----|-----|------|
+| `blue_main` | `#0F4D92` | Hero method — your proposed approach |
+| `blue_secondary` | `#3775BA` | Second author method or secondary variant |
+| `green_3` | `#8BCF8B` | Positive / improvement signal |
+| `green_1`, `green_2` | `#DDF3DE`, `#AADCA9` | Lighter positive shades |
+| `red_strong` | `#B64342` | Baseline or contrast method |
+| `red_1`, `red_2` | `#F6CFCB`, `#E9A6A1` | Lighter baseline shades |
+| `neutral_light` | `#CFCECE` | Reference or background series |
+| `neutral_mid` | `#767676` | Secondary reference, tick guides |
+| `neutral_dark` / `neutral_black` | `#4D4D4D` / `#272727` | Text, annotation, outline |
+| `teal`, `violet`, `magenta`, `gold` | — | Accent — use sparingly for callouts |
+
+## PALETTE_NMI_PASTEL
+
+```python
+PALETTE_NMI_PASTEL = {
+    # Baseline / comparison family (cool blue-grey)
+    "baseline_dark": "#484878",
+    "baseline_mid":  "#7884B4",
+    "baseline_soft": "#B4C0E4",
+
+    # Hero / proposed family (lilac → rose)
+    "ours_tiny":  "#E4E4F0",
+    "ours_base":  "#E4CCD8",
+    "ours_large": "#F0C0CC",
+
+    # Background blocks for overview / concept panels
+    "bg_lilac": "#E0E0F0",
+    "bg_aqua":  "#E0F0F0",
+    "bg_peach": "#F0E0D0",
+
+    # Neutral support
+    "neutral_light": "#D8D8D8",
+    "neutral_mid":   "#A8A8A8",
+    "neutral_dark":  "#606060",
+
+    # Accent only for directional annotations
+    "delta_up":   "#2E9E44",
+    "delta_down": "#E53935",
+}
+```
+
+### DEFAULT_COLORS_NMI_PASTEL
+
+A ready-made six-colour list that walks from the baseline family to the hero family:
+
+```python
+DEFAULT_COLORS_NMI_PASTEL = [
+    PALETTE_NMI_PASTEL["baseline_dark"],   # "#484878"
+    PALETTE_NMI_PASTEL["baseline_mid"],    # "#7884B4"
+    PALETTE_NMI_PASTEL["baseline_soft"],   # "#B4C0E4"
+    PALETTE_NMI_PASTEL["ours_tiny"],       # "#E4E4F0"
+    PALETTE_NMI_PASTEL["ours_base"],       # "#E4CCD8"
+    PALETTE_NMI_PASTEL["ours_large"],      # "#F0C0CC"
+]
+```
+
+## When to use each palette
+
+<Tabs>
+  <Tab title="PALETTE">
+    Use `PALETTE` when:
+
+    - Color itself carries explicit semantic meaning (`hero`, `baseline`, `positive variant`)
+    - Methods or conditions belong to clearly different scientific roles
+    - The figure has a small number of categories (2–4) with distinct identities
+    - Maximum perceptual separation is needed between unrelated categories
+
+    ```python
+    # Example: comparing your method vs three baselines
+    colors = [
+        PALETTE["blue_main"],      # proposed
+        PALETTE["red_strong"],     # best prior work
+        PALETTE["neutral_mid"],    # simple baseline
+        PALETTE["teal"],           # third-party method
+    ]
+    ```
+  </Tab>
+  <Tab title="PALETTE_NMI_PASTEL">
+    Use `PALETTE_NMI_PASTEL` when:
+
+    - Comparing **related model families** such as `Tiny / Base / Large`
+    - Building 1-page result atlases where multiple panels must feel visually unified
+    - Matching low-saturation editorial styling rather than maximum category separation
+    - The figure spans many panels and visual fatigue is a risk
+
+    ```python
+    # Example: ablation over model scale
+    method_colors = {
+        'ResNet1d18': PALETTE_NMI_PASTEL['baseline_dark'],
+        'ResNet1d34': PALETTE_NMI_PASTEL['baseline_mid'],
+        'ECGFounder': PALETTE_NMI_PASTEL['baseline_soft'],
+        'CSFM-Tiny':  PALETTE_NMI_PASTEL['ours_tiny'],
+        'CSFM-Base':  PALETTE_NMI_PASTEL['ours_base'],
+        'CSFM-Large': PALETTE_NMI_PASTEL['ours_large'],
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Unified palette policy
+
+Publication figures should read like **one figure**, not six unrelated plots. In dense multi-panel figures, prefer one coherent baseline family and one coherent hero family, then reserve green/red for delta markers or genuinely signed semantics.
+
+Five rules:
+
+1. Keep related baselines in one cool family.
+2. Keep `Tiny / Base / Large` or sibling variants in one hero family.
+3. Reserve `delta_up` (`#2E9E44`) and `delta_down` (`#E53935`) for arrows, gains, drops, thresholds, or signed biological direction.
+4. **Never** remap the same method to a different hue family in another panel.
+5. If in doubt, reduce saturation before adding more hue categories.
+
+```python
+# Directional annotation — the only correct use of green/red in a pastel figure
+ax.scatter(x_gain, y_gain, marker='^',
+           color=PALETTE_NMI_PASTEL['delta_up'], s=90, zorder=6)   # improvement
+ax.scatter(x_drop, y_drop, marker='v',
+           color=PALETTE_NMI_PASTEL['delta_down'], s=90, zorder=6)  # degradation
+```
+
+## luminance_text_color()
+
+Use this function to choose readable text color (white or dark grey) for any filled cell or bar, based on perceived luminance of the background.
+
+```python
+def luminance_text_color(hex_color):
+    c = hex_color.lstrip('#')
+    r, g, b = int(c[0:2], 16) / 255, int(c[2:4], 16) / 255, int(c[4:6], 16) / 255
+    return 'white' if 0.299 * r + 0.587 * g + 0.114 * b < 0.5 else '#333333'
+```
+
+This is the standard WCAG relative luminance formula. Apply it inside any in-bar or in-cell annotation loop — see [`layout-rules`](/nature-figure/layout-rules) for the full annotate-bars pattern.
+
+<Warning>
+**Do not recolour a method family across panels.** If `CSFM-Base` is `ours_base` (`#E4CCD8`) in panel `a`, it must stay `#E4CCD8` in panels `b`, `c`, and `d`. Remapping the same model to a different hue in a later panel breaks the visual continuity that makes a multi-panel figure readable as a whole.
+</Warning>
+
+## DEFAULT_COLORS
+
+When you want a ready-made six-colour list from the semantic `PALETTE` (maximum hue separation, each colour carries an explicit role):
+
+```python
+DEFAULT_COLORS = [
+    PALETTE["blue_main"],      # "#0F4D92" — hero method
+    PALETTE["green_3"],        # "#8BCF8B" — positive variant
+    PALETTE["red_strong"],     # "#B64342" — baseline/contrast
+    PALETTE["teal"],           # "#42949E" — third-party method
+    PALETTE["violet"],         # "#9A4D8E" — fourth category
+    PALETTE["neutral_light"],  # "#CFCECE" — reference/background
+]
+```
+
+Use `DEFAULT_COLORS` when colour itself carries explicit semantic meaning (hero, baseline, positive variant). Use `DEFAULT_COLORS_NMI_PASTEL` when several methods belong to one or two related families and the page should feel visually unified.
+
+## Domain-specific palettes
+
+For figures whose primary modality is imaging, materials science, clinical data, or genomics, load one of the four modality palettes from `api.md` rather than the generic PALETTE.
+
+<Tabs>
+  <Tab title="Imaging">
+    For microscopy and fluorescence image plates on black backgrounds. Pair grayscale context with one or two fluorescent accent channels.
+
+    ```python
+    PALETTE_NATURE_IMAGING = {
+        "bg":      "#000000",   # black plate background
+        "context": "#B8B8B8",   # grayscale context channel
+        "cyan":    "#22D7E6",   # fluorescent channel 1
+        "magenta": "#FF2AD4",   # fluorescent channel 2
+        "white":   "#FFFFFF",   # scale bars, gutters, labels
+    }
+    ```
+
+    Use black (`bg`) only for the image plate cells, never for the whole figure background.
+  </Tab>
+  <Tab title="Materials">
+    For mechanism diagrams and materials-science composites. Derive palette from the physical objects in the schematic, then reuse softened versions in supporting quantitative panels.
+
+    ```python
+    PALETTE_NATURE_MATERIAL = {
+        "aqua":        "#77D7D1",
+        "teal":        "#33B5A5",
+        "lilac":       "#B9A7E8",
+        "violet":      "#7C6CCF",
+        "callout_red": "#E53935",   # one red accent for callouts only
+        "neutral":     "#D9D9D9",
+    }
+    ```
+  </Tab>
+  <Tab title="Clinical">
+    For longitudinal outcome figures and forest-plot triptychs. Uses a dark baseline series and restrained warm/cool follow-up hues with pale group shading.
+
+    ```python
+    PALETTE_NATURE_CLINICAL = {
+        "baseline":   "#272727",   # dark reference/control series
+        "week6":      "#E28E2C",
+        "week13":     "#D24B40",
+        "week26":     "#5B8FD6",
+        "year1":      "#7BAA5B",
+        "year2":      "#C45AD6",
+        "group_band": "#F2E6D9",   # pale background band in forest plots
+    }
+    ```
+  </Tab>
+  <Tab title="Genomics">
+    For genomics and systems biology figures. Neutral grey scaffolds plus one red family and one blue family for highlighted biological states.
+
+    ```python
+    PALETTE_NATURE_GENOMICS = {
+        "neutral_light": "#D8D8D8",
+        "neutral_mid":   "#8F8F8F",
+        "wave1":         "#D9544D",   # red family — state 1
+        "wave2":         "#5B7FCA",   # blue family — state 2
+        "wave3":         "#B89BD9",   # purple — state 3
+        "outline":       "#4D4D4D",
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Helper functions
+
+### apply_publication_style()
+
+Convenience function that applies all mandatory rcParams in one call. Call once before creating any figures.
+
+```python
+def apply_publication_style(font_size=16, axes_linewidth=2.5, use_tex=False):
+    """Apply Nature-style rcParams. Call once before creating any figures."""
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+    plt.rcParams['svg.fonttype'] = 'none'
+    plt.rcParams['font.size'] = font_size
+    plt.rcParams['axes.spines.right'] = False
+    plt.rcParams['axes.spines.top'] = False
+    plt.rcParams['axes.linewidth'] = axes_linewidth
+    plt.rcParams['legend.frameon'] = False
+    if use_tex:
+        plt.rcParams['text.usetex'] = True
+```
+
+**Presets:**
+
+| Use case | Call |
+|----------|------|
+| Large bar panels | `apply_publication_style(font_size=24, axes_linewidth=3)` |
+| Compact figures | `apply_publication_style(font_size=15, axes_linewidth=2)` |
+| Dense journal-width multi-panels | `apply_publication_style(font_size=8, axes_linewidth=1)` |
+| LaTeX labels | `apply_publication_style(use_tex=True)` |
+
+### is_dark()
+
+Returns `True` if a hex colour is dark enough that white text is needed on it.
+
+```python
+def is_dark(hex_color, threshold=128):
+    """Return True if hex color is dark (use white text on it)."""
+    c = hex_color.lstrip('#')
+    r, g, b = int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
+    return (0.299 * r + 0.587 * g + 0.114 * b) < threshold
+```
+
+This is the integer version of the WCAG luminance formula. `luminance_text_color()` (above) uses the normalised float version and returns a colour string directly — prefer it for annotation loops.

@@ -1,0 +1,382 @@
+---
+title: "Supported chart types for scientific figures"
+description: "Code patterns for all 11 Nature-style chart types: grouped bar, stacked bar, heatmaps, radar, 3D sphere, fill-between, log-scale, and GridSpec multi-panel."
+---
+
+The nature-figure skill supports eleven chart types drawn from production scripts published in *Nature Machine Intelligence* and top ML/bioinformatics venues. Each chart type has a dedicated code pattern, colour convention, and set of style rules. Select the chart type that answers the scientific question of the panel — not the one that looks most impressive.
+
+## Chart type summary
+
+| Chart | Source | Key pattern |
+|-------|--------|-------------|
+| Grouped bar | `tutorials.md` | `ax.bar()` with `x + offset`, legend-only last panel |
+| Stacked bar | `common-patterns.md` | Iterate `col_order`, accumulate `bottom` |
+| Horizontal ablation bar | `tutorials.md` | `ax.barh()`, alpha-gradient for completeness encoding |
+| Trend / line | `tutorials.md` + `api.md` | `make_trend()`, `fill_between` for uncertainty shadow |
+| Heatmap (sequential) | `api.md` | `make_heatmap()`, `YlOrRd` or `magma`, cell annotation with luminance check |
+| Heatmap (diverging / z-score) | `design-theory.md §11` | `RdBu_r`, `vmin=-2.5, vmax=2.5` |
+| Bubble scatter | `design-theory.md §11` | x/y = two compartments, `s=` = third variable |
+| Radar / polar | `chart-types.md` | `projection='polar'`, custom spokes, per-spoke normalisation |
+| 3D sphere / illustration | `chart-types.md` | Lambertian shading via ray-cast on numpy grid |
+| Fill-between (stacked area) | `chart-types.md` | Hatch for print-safe grayscale |
+| Log-scale bar | `chart-types.md` | `set_yscale('log')`, expand top for annotations |
+
+## Chart type reference
+
+<AccordionGroup>
+
+  <Accordion title="Grouped bar chart">
+    Compare several methods across one or more metrics. Use the NMI Pastel family when methods belong to related model families; use the semantic PALETTE when roles are clearly distinct.
+
+    ```python
+    import numpy as np
+    from matplotlib import gridspec
+
+    methods = ['ResNet1d18', 'ResNet1d34', 'ECGFounder', 'CSFM-Tiny', 'CSFM-Base', 'CSFM-Large']
+    colors  = ['#484878', '#7884B4', '#B4C0E4', '#E4E4F0', '#E4CCD8', '#F0C0CC']
+    metrics = ['Metric 1', 'Metric 2', 'Metric 3']
+    mean = {
+        'Metric 1': np.array([0.81, 0.83, 0.86, 0.89, 0.91, 0.92]),
+        'Metric 2': np.array([0.63, 0.67, 0.71, 0.74, 0.77, 0.79]),
+        'Metric 3': np.array([0.41, 0.45, 0.49, 0.53, 0.56, 0.58]),
+    }
+    std = {k: v * 0.03 for k, v in mean.items()}
+
+    fig = plt.figure(figsize=(28, 6))
+    gs = gridspec.GridSpec(1, len(metrics) + 1)  # +1 for legend panel
+
+    handles, labels = None, None
+    for col, metric in enumerate(metrics):
+        ax = fig.add_subplot(gs[col])
+        bars = ax.bar(
+            range(len(methods)),
+            mean[metric],
+            yerr=std[metric],
+            capsize=5,
+            color=colors,
+            label=methods,
+            error_kw={'elinewidth': 2, 'capthick': 2},
+        )
+        if col == 0:
+            handles, labels = ax.get_legend_handles_labels()
+        ax.set_xticks([])
+        y_vals = mean[metric]
+        margin = (y_vals.max() - y_vals.min()) * 0.15
+        ax.set_ylim([y_vals.min() - margin, y_vals.max() + margin])
+        ax.set_ylabel(metric, fontsize=32)
+
+    # Legend-only panel
+    ax_leg = fig.add_subplot(gs[-1])
+    ax_leg.legend(handles, labels, fontsize=28, loc='center', frameon=False)
+    ax_leg.set_axis_off()
+    ```
+
+    **Rules**: Hide x-tick labels (`ax.set_xticks([])`) when methods are named in the legend. Tighten y-limits to data range. Width ≈ 3–4× height.
+  </Accordion>
+
+  <Accordion title="Horizontal ablation bar">
+    Show components being progressively added to a method. Alpha encodes completeness — the most ablated variant is most transparent.
+
+    ```python
+    configs = ['None', '+ Module A', '+ Module B', '+ Module C', 'Full']
+    values  = np.array([0.72, 0.78, 0.81, 0.84, 0.88])
+    stds    = np.array([0.02, 0.02, 0.01, 0.01, 0.01])
+
+    n = len(configs)
+    blue_rgb = (0.215686, 0.458824, 0.729412)   # #3775BA
+    alphas = np.linspace(0.2, 1.0, n)
+    colors = [(blue_rgb[0], blue_rgb[1], blue_rgb[2], a) for a in alphas]
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+    ax.barh(range(n), values, xerr=stds,
+            color=colors, ecolor='k', capsize=5)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels(configs)
+    ax.set_xlim([values.min() - 0.05, values.max() + 0.03])
+    ax.set_xlabel('Score', fontsize=32)
+    ```
+
+    **Rule**: Use a single color with `alpha = 1.0` for the full method and `alpha = 0.2` for the minimal/most-ablated variant.
+  </Accordion>
+
+  <Accordion title="Trend / line plot">
+    Multi-line trend or learning-curve comparison. Use `fill_between` for uncertainty bands.
+
+    ```python
+    methods = ['Baseline', 'CSFM-Tiny', 'CSFM-Base', 'CSFM-Large']
+    colors  = ['#7884B4', '#E4E4F0', '#E4CCD8', '#F0C0CC']
+    x = np.arange(0, 100, 5)
+
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+    for panel_idx, (ax, panel_name) in enumerate(zip(axes[:2], ['Training', 'Validation'])):
+        for method, color in zip(methods, colors):
+            y = 0.48 + 0.42 * (1 - np.exp(-x / 30))
+            ax.plot(x, y, color=color, lw=2.5, marker='o', markersize=6, label=method)
+            # Optional: uncertainty shadow
+            # ax.fill_between(x, y - std, y + std, color=color, alpha=0.15)
+        ax.set_title(panel_name, fontsize=18)
+        ax.set_xlabel('Epoch', fontsize=16)
+        ax.set_ylabel('Loss', fontsize=16)
+        if panel_idx == 0:
+            handles, labels = ax.get_legend_handles_labels()
+
+    axes[2].legend(handles, labels, fontsize=14, loc='center', frameon=False)
+    axes[2].set_axis_off()
+    ```
+
+    **Rules**: Line width 2–3 pt. Marker size 8–12 pt circles. Uncertainty bands with `alpha=0.1–0.2`. Reference baseline as `ax.axhline(y=..., linestyle='--', alpha=0.3, linewidth=4)`.
+  </Accordion>
+
+  <Accordion title="Heatmap (sequential)">
+    Score matrix with a single-direction colormap. Use `magma` or `YlOrRd` for positive-only metrics. Cell annotations are automatically contrasted using the luminance formula.
+
+    ```python
+    def make_heatmap(ax, matrix, x_labels=None, y_labels=None,
+                     cmap='magma', cbar_label=None, annotate=False,
+                     fmt='{:.2f}', fontsize=12):
+        import numpy as np
+        import matplotlib as mpl
+        im = ax.imshow(matrix, cmap=cmap, aspect='auto')
+        if cbar_label:
+            cbar = ax.figure.colorbar(im, ax=ax)
+            cbar.set_label(cbar_label)
+        if x_labels:
+            ax.set_xticks(range(len(x_labels)))
+            ax.set_xticklabels(x_labels, rotation=30, ha='right')
+        if y_labels:
+            ax.set_yticks(range(len(y_labels)))
+            ax.set_yticklabels(y_labels)
+        if annotate:
+            norm = mpl.colors.Normalize(vmin=matrix.min(), vmax=matrix.max())
+            cm_obj = plt.get_cmap(cmap)
+            for (i, j), val in np.ndenumerate(matrix):
+                r, g, b, _ = cm_obj(norm(val))
+                lum = 0.299 * r + 0.587 * g + 0.114 * b
+                color = 'white' if lum < 0.5 else 'black'
+                ax.text(j, i, fmt.format(val), ha='center', va='center',
+                        fontsize=fontsize, color=color)
+        ax.set_frame_on(False)
+    ```
+  </Accordion>
+
+  <Accordion title="Heatmap (diverging / z-score)">
+    Use when panel a shows absolute composition and panel b should show *what is atypical* per group. `RdBu_r`: red = enriched above average, blue = depleted.
+
+    ```python
+    # heat: DataFrame (cohorts × cell-type categories), values in %
+    z = (heat - heat.mean(axis=0)) / heat.std(axis=0)
+    im = ax.imshow(z.values, cmap='RdBu_r', aspect='auto', vmin=-2.5, vmax=2.5)
+    cbar = ax.figure.colorbar(im, ax=ax)
+    cbar.set_label('Z-score vs pan-cohort mean')
+    ```
+
+    **Rules**: Always use `RdBu_r` for z-score data. Set symmetric limits `vmin=-2.5, vmax=2.5`. This diverging view is orthogonal to the absolute-percentage view in the preceding panel.
+  </Accordion>
+
+  <Accordion title="Bubble scatter">
+    Encode three variables simultaneously: x-position, y-position, and bubble size. Use quadrant reference lines at the median of each axis.
+
+    ```python
+    # x: dominant compartment (e.g., tumor %)
+    # y: functional readout (e.g., immune-cell %)
+    # s: third variable (e.g., stroma %)
+    ax.scatter(x, y, s=stroma * scale, c=colors,
+               edgecolors='white', linewidth=0.8, alpha=0.9)
+
+    # Quadrant reference lines
+    ax.axvline(np.median(x), lw=1.2, ls='--', color='#767676', alpha=0.6)
+    ax.axhline(np.median(y), lw=1.2, ls='--', color='#767676', alpha=0.6)
+    ```
+
+    Label quadrants at corners with small grey italic text:
+    ```python
+    ax.text(0.02, 0.98, 'Immune-hot / low tumor',
+            transform=ax.transAxes, fontsize=7.5,
+            color='#888888', style='italic', va='top')
+    ```
+  </Accordion>
+
+  <Accordion title="Radar / polar chart">
+    Compare multiple methods across many benchmarks simultaneously. Each spoke is independently normalised.
+
+    ```python
+    def plot_radar(methods, colors, subtask_names, value_matrix,
+                   benchmark_radii, display_range=(45, 90)):
+        r_lo, r_hi = display_range
+        n_subtasks = len(subtask_names)
+
+        fig = plt.figure(figsize=(12, 10))
+        ax  = fig.add_subplot(111, projection='polar')
+
+        angles = np.linspace(2 * np.pi, 0, n_subtasks, endpoint=False)
+        angles_closed = np.append(angles, angles[0])
+
+        def _normalize(val, bench):
+            radii_list = benchmark_radii.get(bench, [0, 100])
+            span = max(radii_list) - min(radii_list)
+            if span <= 0:
+                return (r_lo + r_hi) / 2
+            frac = np.clip((val - min(radii_list)) / span, 0, 1)
+            return r_lo + (r_hi - r_lo) * frac
+
+        subtask_benchmarks = [s.split('\n', 1)[-1] if '\n' in s else s
+                               for s in subtask_names]
+
+        for m in range(len(methods)):
+            norm_vals = np.array([_normalize(value_matrix[i, m], subtask_benchmarks[i])
+                                  for i in range(n_subtasks)])
+            closed = np.append(norm_vals, norm_vals[0])
+            ax.plot(angles_closed, closed, color=colors[m], lw=2, label=methods[m])
+            ax.fill(angles_closed, closed, color=colors[m], alpha=0.05)
+            ax.scatter(angles, norm_vals, color=colors[m], s=18, zorder=5)
+
+        ax.set_ylim(r_lo, r_hi)
+        ax.set_theta_zero_location('N')
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.grid(False)
+
+        # Custom outer ring and spokes
+        ax.plot(angles_closed, np.full_like(angles_closed, r_hi), color='k', lw=0.8)
+        for a in angles:
+            ax.plot([a, a], [r_lo, r_hi], color='gray', lw=0.5)
+
+        ax.legend(loc='upper right', bbox_to_anchor=(1.40, 0.05),
+                  fontsize=15, frameon=False)
+        return fig, ax
+    ```
+
+    **Key settings**: `projection='polar'`, `set_theta_zero_location('N')`, remove all default grid/spines and draw custom spokes, legend outside at `bbox_to_anchor=(1.40, 0.05)`.
+  </Accordion>
+
+  <Accordion title="3D sphere / conceptual illustration">
+    Geometric diagrams such as embedding-space visualisations. Uses ray-casting and Lambertian shading on a numpy grid — no `mpl_toolkits.mplot3d` required for the shaded sphere itself.
+
+    ```python
+    def draw_shaded_sphere(ax, light_dir=(-0.5, 0.5, 0.8),
+                           resolution=512, alpha=1.0,
+                           extent=(-1, 1, -1, 1)):
+        """Draw a 2D shaded disk that mimics a 3D sphere using ray-casting."""
+        xs = np.linspace(extent[0], extent[1], resolution)
+        ys = np.linspace(extent[2], extent[3], resolution)
+        x, y = np.meshgrid(xs, ys)
+        r2 = x**2 + y**2
+        mask = r2 <= 1.0
+
+        z = np.zeros_like(x)
+        z[mask] = np.sqrt(1.0 - r2[mask])
+
+        nx, ny, nz = x.copy(), y.copy(), z.copy()
+        nrm = np.sqrt(nx**2 + ny**2 + nz**2) + 1e-6
+        nx, ny, nz = nx/nrm, ny/nrm, nz/nrm
+
+        ld = np.array(light_dir, dtype=float)
+        ld /= np.linalg.norm(ld)
+        intensity = np.maximum(0, nx*ld[0] + ny*ld[1] + nz*ld[2])
+
+        img = np.ones_like(x)
+        img[mask] = np.clip(0.2 + 0.9 * intensity[mask], 0, 1)
+
+        ax.imshow(img, cmap='gray', extent=list(extent), vmin=0, vmax=1, alpha=alpha)
+        ax.set_axis_off()
+        return ax
+    ```
+  </Accordion>
+
+  <Accordion title="Fill-between (stacked area)">
+    Cumulative publication counts, stacked contributions, etc. Add hatching for print-safe grayscale rendering.
+
+    ```python
+    ax.fill_between(x, 0, y_bottom,
+                    color='#ffa8a6', label='Category A')
+    ax.fill_between(x, 0, y_top,
+                    color='#9BC8FA',
+                    hatch='///',
+                    edgecolor='black',
+                    label='Category B')
+
+    # Erase border artifacts
+    ax.fill_between(x, 0, y_top,
+                    facecolor='none',
+                    edgecolor='white',
+                    linewidth=2)
+
+    # Overlay trend lines for exact values
+    ax.plot(x, y_top, lw=3, color='#13457E')
+    ax.plot(x, y_bottom, lw=3, color='#850c0a')
+    ```
+
+    **Rule**: Always add a second `fill_between` with `facecolor='none'` and `edgecolor='white'` to erase the border artifacts left by hatching.
+  </Accordion>
+
+  <Accordion title="Log-scale bar chart">
+    Use when values span multiple orders of magnitude. Expand the y-axis top to leave room for value annotations.
+
+    ```python
+    ax.set_yscale('log')
+    ymin, ymax = ax.get_ylim()
+    ax.set_ylim(ymin, ymax * 20)   # expand top for annotations
+
+    for i, val in enumerate(values):
+        ax.text(i, val * 1.1, f'{val:.3f}',
+                ha='center', va='bottom', fontsize=16)
+    ```
+
+    Use `ax.ticklabel_format(axis='y', style='sci', scilimits=(0, 0))` if scientific notation is preferred over log ticks.
+  </Accordion>
+
+  <Accordion title="GridSpec multi-panel">
+    Use `gridspec.GridSpec` for full control over panel placement. Panels can span multiple rows or columns.
+
+    ```python
+    from matplotlib import gridspec
+
+    # 2-row, 4-column layout
+    fig = plt.figure(figsize=(36, 12))
+    gs = gridspec.GridSpec(2, 4)
+
+    ax_top_left  = fig.add_subplot(gs[0, 0])
+    ax_top_right = fig.add_subplot(gs[0, 1:3])   # span columns 1–2
+    ax_legend    = fig.add_subplot(gs[0, 3])      # legend panel
+    ax_bottom    = fig.add_subplot(gs[1, :])      # full-width bottom row
+    ```
+
+    For a schematic-led composite (hero panel top, support row below):
+
+    ```python
+    fig = plt.figure(figsize=(7.2, 6.2))
+    gs = fig.add_gridspec(
+        2, 4,
+        height_ratios=[2.2, 1.0],
+        hspace=0.18, wspace=0.28,
+    )
+    ax_top = fig.add_subplot(gs[0, :])    # hero schematic — full width
+    ax_b   = fig.add_subplot(gs[1, 0])
+    ax_c   = fig.add_subplot(gs[1, 1:3])
+    ax_d   = fig.add_subplot(gs[1, 3])
+    ```
+  </Accordion>
+
+</AccordionGroup>
+
+## Multi-panel information architecture
+
+Each panel in a multi-panel figure must answer a **unique** scientific question. Covering one panel must leave a gap that cannot be recovered from the others.
+
+### Three-level progressive complexity
+
+| Level | Question | Encoding |
+|-------|----------|----------|
+| **Overview** | "What is the landscape?" | Stacked bar, composition |
+| **Deviation** | "What is distinctive per group?" | Z-score heatmap, diverging `RdBu_r` |
+| **Relationship** | "How do variables co-vary?" | Bubble scatter, correlation |
+
+### Common redundancy traps
+
+| Trap | Example | Fix |
+|------|---------|-----|
+| Absolute + absolute | Stacked bar (%) + heatmap of same % | Replace heatmap with z-score deviation |
+| Subset of parent | Tumor-only ranked bar is just one column of the stacked bar | Swap for scatter: tumor % vs immune % |
+| Two rankings | Two ranked bars on related metrics | Replace one with bubble scatter |
+| Different chart, same data | Pie + stacked bar | Merge or replace with a relationship plot |

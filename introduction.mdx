@@ -1,0 +1,101 @@
+---
+title: "What is Nature Skills? Overview and skill index"
+description: "Nature Skills is a Claude AI skill collection for academic writing and scientific figures at Nature-journal standard, grounded in primary sources."
+---
+
+Nature Skills is an open-source collection of Claude AI skill files built for academic researchers who produce work targeting *Nature* and equivalent high-impact journals. Each skill encodes rules derived directly from primary sources — published *Nature* papers, official journal author guidelines, and structured scientific writing curricula — so that Claude applies them consistently without any re-explanation between sessions.
+
+The collection currently covers two core workflows: generating publication-ready matplotlib figures and polishing manuscript prose. Both skills return immediately usable output: a `.svg` figure file or copy-paste-ready paragraphs, not planning documents or suggestions.
+
+## What is a skill?
+
+A skill is a `SKILL.md` file that you upload to a Claude Project (or any MCP-compatible Claude interface). When you describe your task using a trigger keyword, Claude loads the skill automatically and applies its full rule set — typography standards, sentence length constraints, colour palettes, citation conventions — for the duration of that conversation.
+
+Skills are self-contained directories. Each one bundles its `SKILL.md` alongside any reference files it needs. You never edit the skill to use it; you just trigger it.
+
+## Stable skills
+
+<CardGroup cols={2}>
+  <Card title="nature-figure" icon="chart-bar" href="/nature-figure/overview">
+    **Status: Stable**
+
+    Generates multi-panel matplotlib figures matching *Nature* visual standards: Arial typography, semantic colour palettes, SVG/PDF export with editable text nodes, and a three-level information hierarchy (overview → deviation → relationship). Trigger with "Nature figure", "publication plot", or "scientific figure".
+  </Card>
+  <Card title="nature-polishing" icon="pen-nib" href="/nature-polishing/overview">
+    **Status: Stable**
+
+    Transforms academic draft text — including Chinese-to-English translation — into *Nature*-style prose via a 12-step workflow enforcing ≤30-word sentences, section-aware tense and hedging, precise vocabulary, citation integrity, and British English. Trigger with "Nature style", "polish", or "academic writing".
+  </Card>
+</CardGroup>
+
+## Skill index
+
+| Skill | Status | Purpose | Trigger keywords |
+|---|---|---|---|
+| `nature-figure` | Stable | Publication-ready matplotlib figures | "Nature figure", "publication plot", "scientific figure" |
+| `nature-polishing` | Stable | Academic prose polishing to *Nature* style | "Nature style", "polish", "academic writing" |
+
+## Shared design principles
+
+Every skill in this collection adheres to the same five principles, which together ensure that rules are traceable, purposeful, and context-sensitive.
+
+**1. Primary sources only**
+
+Rules are grounded in published *Nature* content or official journal guidelines, not general style preference. Where a rule originates — a specific paper, the author guidelines, a writing curriculum — that source is cited inside the skill.
+
+**2. Explicit over implicit**
+
+Every rule is stated with a rationale. You understand why the rule exists and can make an informed decision to override it when your discipline or data requires a different approach.
+
+**3. Section-aware**
+
+Academic writing and scientific figures both require context-sensitivity. A Results section uses past tense and quantitative detail; a Discussion section uses hedging and mechanism language. A figure's hero panel carries different constraints than its subordinate evidence panels. Each skill applies different logic depending on which part of a paper is being handled.
+
+**4. Output-first**
+
+Every skill returns something immediately usable. For nature-figure that means working Python code and a `.svg` file. For nature-polishing that means plain-text polished prose ready to copy into your manuscript. There are no intermediate planning documents or bullet-pointed suggestions without an output.
+
+**5. Extensible by design**
+
+Each skill lives in its own directory and is entirely self-contained. Adding a new skill requires no modifications to any existing skill. The collection is designed to grow without accumulating coupling.
+
+## Candidate skills roadmap
+
+The following skills are documented gaps — they have a clear scope and priority but have not yet been built. Contributions are welcome.
+
+<AccordionGroup>
+  <Accordion title="nature-stats — statistical reporting conventions">
+    **Priority: High**
+
+    Covers effect sizes, confidence intervals, p-value formatting, and sample size statements for *Nature* papers. Ensures that statistical claims are complete, correctly formatted, and free of common reporting errors.
+  </Accordion>
+  <Accordion title="nature-response — peer-review response letters">
+    **Priority: High**
+
+    Structures point-by-point reply letters for major and minor revisions. Enforces appropriate tone calibration — respectful and precise — and distinguishes between technical responses and editorial responses.
+  </Accordion>
+  <Accordion title="nature-methods — Methods section writing assistant">
+    **Priority: Medium**
+
+    A deep-dive Methods writing assistant covering the reproducibility checklist, forbidden vague phrases ("under standard conditions", "routine methods"), ethical approval templates, and supplementary organisation conventions.
+  </Accordion>
+  <Accordion title="nature-cover — cover letter drafting">
+    **Priority: Medium**
+
+    Drafts journal cover letters with a hook paragraph, significance framing, fit-to-journal argument, and a hard ≤500-word limit. Calibrated to *Nature* editorial preferences.
+  </Accordion>
+  <Accordion title="nature-review — review article writing">
+    **Priority: Low**
+
+    Guides writing of literature reviews and review articles in *Nature Reviews* style, enforcing synthesis over summary and an argument-led structure rather than a chronological survey.
+  </Accordion>
+  <Accordion title="nature-data — data availability statements">
+    **Priority: Low**
+
+    Produces correct data availability statements, repository formatting, and metadata standards following FAIR principles — a frequently underdocumented part of the manuscript submission process.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Want to build one of these? See the [contribution guide](/contributing/adding-a-skill) for the required file structure, SKILL.md frontmatter template, and status label conventions.
+</Note>

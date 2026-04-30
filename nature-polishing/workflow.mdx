@@ -1,0 +1,173 @@
+---
+title: "The 12-step Nature prose polishing workflow"
+description: "Apply nature-polishing step-by-step: sentence split, section ID, hourglass, tense, vocabulary, citation check, overclaim detection, and plain-text output."
+---
+
+The `nature-polishing` skill processes text through a fixed 12-step sequence. Each step targets a distinct layer of the prose — from the mechanical (word count, tense) to the judgement-based (hedging calibration, overclaim detection). Steps are applied in order so that structural decisions at earlier stages do not conflict with surface-level corrections made later.
+
+<Steps>
+  <Step title="Sentence length check (iterative)">
+    Identify any Chinese sentences longer than 40 characters or any sentences with three or more comma-separated clauses. Split each into two or more English sentences.
+
+    Count the words of every resulting sentence individually. If any sentence exceeds 20 words, split it again. Verify the last sentence — it is the most common failure point. Repeat until all sentences are ≤ 30 words.
+
+    **Rule:** Input length does not dictate output sentence count. A long Chinese paragraph may yield many short English sentences. Never compress multiple propositions into one sentence to "keep it concise."
+  </Step>
+
+  <Step title="Section identification">
+    Determine which manuscript section the text belongs to:
+
+    - **Introduction** — four questions + hourglass opening
+    - **Results** — past tense, quantitative data summary
+    - **Discussion** — hedging, mechanism, implication, limitations
+    - **Conclusion** — three-part structure
+    - **Abstract** — five-move mini-paper
+    - **Methods** — specific, complete, transparent; no vague phrases
+
+    Load the section-specific rules for all subsequent steps.
+  </Step>
+
+  <Step title="Hourglass structure check">
+    Verify that the paragraph or section follows the hourglass pattern:
+
+    - **Introduction paragraphs:** broad context → specific gap → "Here we…"
+    - **Discussion/Conclusion paragraphs:** specific findings → broader implications
+
+    Realign any paragraph that starts too narrowly or fails to widen at the end.
+  </Step>
+
+  <Step title="Section-aware tense audit">
+    Apply the correct tense profile for the identified section:
+
+    - **Results:** past tense throughout (*was detected, increased, showed, enabled, achieved*); include objects, conditions, and quantitative detail
+    - **Discussion:** hedging verbs (*may, might, could, suggests, indicates*) + mechanism/implication language (*owing to, likely reflects, may facilitate*)
+    - **Introduction:** present tense for established knowledge; past tense only when describing previous studies
+    - **Methods:** past tense for what was done; present tense for general procedures
+  </Step>
+
+  <Step title="Sentence-level edit">
+    Work through each sentence:
+
+    - Strengthen weak verbs: *look at* → examine; *help* → facilitate; *cause* → induce/trigger; *use* → employ
+    - Remove filler phrases: "It is well known that," "It is worth noting that," "As a matter of fact"
+    - Recalibrate hedging to match evidence level: *demonstrates* (experimental proof) → *suggests* (consistent interpretation) → *may reflect* (speculative)
+    - Prefer active voice with a concrete subject: "We show that…" over "It was shown that…"
+    - Front-load the main point; conditions and qualifiers follow
+  </Step>
+
+  <Step title="Vocabulary upgrade">
+    Replace generic or imprecise terms with scientific alternatives:
+
+    | Avoid | Use instead |
+    |-------|-------------|
+    | big/large | substantial, considerable, extensive |
+    | very important | critical, essential, central |
+    | makes | generates, produces, yields, drives |
+    | get | obtain, achieve, attain |
+    | change | modulate, alter, shift, vary |
+    | find out | determine, establish |
+
+    Apply connectives from the *Nature* frequency list: *however, furthermore, thereby, notably, approximately*.
+  </Step>
+
+  <Step title="Title, conclusion, and abstract template check">
+    Apply section-specific structure templates where relevant:
+
+    - **Title:** ≤ 75 characters; no jargon; *curiosity + credibility*; searchable keywords
+    - **Conclusion:** (i) restate central contribution, (ii) summarise key evidence, (iii) implication + scope boundary; no new data
+    - **Abstract:** five moves — context/problem → gap/objective → approach → key results with numbers → implication/application; ≤ 200 words
+  </Step>
+
+  <Step title="Citation audit">
+    Check every reference against the four attribution types:
+
+    | Type | Use when |
+    |------|----------|
+    | **Support** | Prior work establishes the claim |
+    | **Borrow** | You follow someone else's protocol or framework |
+    | **Contrast / Positioning** | You compare your approach to prior work |
+    | **Reproduce / Adapt** | You reuse data, figures, or code |
+
+    Verify primary vs. secondary sourcing: cite only sources you personally read and verified. Do not portray prior work as a straw man — use specific, fair language when positioning against previous studies.
+  </Step>
+
+  <Step title="British English, articles, and abbreviations">
+    Apply *Nature* house style conventions:
+
+    - **British English spelling:** signalling, colour, analyse, programme, modelling, behaviour, centre, defence
+    - **Articles:** *a/an* on first mention; *the* on subsequent mention; no article for generic plurals; *the* for unique entities; no article for abstract nouns in a general context
+    - **Abbreviations:** full term + abbreviation in parentheses on first use; abbreviation only thereafter. Exceptions requiring no definition: DNA, RNA, ATP, pH
+    - **Italics:** variables, gene names, non-English words
+    - **Bold:** vectors
+  </Step>
+
+  <Step title="Overclaim detection">
+    Flag and soften any of the following patterns before finalising:
+
+    | Overclaim type | What to change |
+    |---------------|----------------|
+    | Absolute claims: *proves, demonstrates conclusively, unprecedented* | Replace with hedged alternatives |
+    | Causation from correlation: *X causes Y* when only association shown | Use *X is associated with Y* or *X may contribute to Y* |
+    | Scope expansion: findings in one system generalised to all systems | Specify the system studied |
+    | "First" claims: *the first to show…* | Verify; prefer *to our knowledge, this is the first…* |
+    | Strong superlatives: *most effective, best, superior* | Must be defined and supported by a fair comparison |
+  </Step>
+
+  <Step title="Proofreading pass">
+    Final mechanical check before output:
+
+    - Subject-verb agreement: "The sensor detect…" → "detects"
+    - Typographical errors
+    - Figure references: correct numbering in text (Figure 1, not Figure 2)
+    - Citation completeness: no missing citations in text or reference list
+    - Readability: is the text a pleasure or an ordeal to read?
+  </Step>
+
+  <Step title="Output">
+    Return two items:
+
+    1. **Polished text as plain prose** — not in a code block or blockquote; copy-paste ready for direct insertion into a manuscript
+    2. **Change summary** — 3–5 bullet points describing what was altered and why
+
+    If sentence splitting or section realignment was performed, add a brief structural note explaining the decision.
+  </Step>
+</Steps>
+
+<Note>
+  **Proofreading self-check (Rule 24)**
+
+  Before outputting polished text, verify each item:
+
+  - [ ] Grammatical errors: subject-verb agreement corrected
+  - [ ] Typographical errors: no misspellings introduced
+  - [ ] Figure references: numbering in text matches figure list
+  - [ ] Citation completeness: no citations missing from text or reference list
+  - [ ] Readability: the prose reads smoothly from sentence to sentence
+</Note>
+
+## AI usage boundaries (Rule 25)
+
+<Tabs>
+  <Tab title="Green ✓">
+    **Acceptable uses — proceed without restriction:**
+
+    - Improving grammar, clarity, concision, or academic tone
+    - Producing alternative phrasings for the author to compare
+    - Translation from Chinese (or another language) into English, with terminology verification by the author
+  </Tab>
+  <Tab title="Yellow ⚠">
+    **Allowed with strong human oversight — the author must verify all outputs:**
+
+    - Translation: the author must check terminology, causality, hedging calibration, and disciplinary nuance after every AI pass
+    - Explaining methods or results in different words: use AI for wording support only, not for scientific judgement about correctness
+  </Tab>
+  <Tab title="Red ✗">
+    **Inappropriate — do not use the skill for these tasks:**
+
+    - Inserting AI-generated references, data, or claims without independent verification
+    - Asking AI to draft the core scientific argument of a paper from scratch
+    - Uploading unpublished manuscripts or sensitive data to public AI models
+
+    > AI may assist with language, but it cannot replace authorial responsibility for accuracy, integrity, and originality. The most dangerous thing about AI is not that it cannot write, but that it can write incorrectly with great confidence.
+  </Tab>
+</Tabs>

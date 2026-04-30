@@ -1,0 +1,77 @@
+---
+title: "Roadmap: six candidate Nature skills to build next"
+description: "Planned and candidate skills for the Nature Skills collection: nature-stats, nature-response, nature-methods, nature-cover, nature-review, and nature-data."
+---
+
+Nature Skills grows by addressing documented gaps in the academic workflow — one self-contained skill at a time. The candidate skills below were identified by mapping the end-to-end process of submitting a paper to a *Nature*-family journal and finding the stages that currently have no dedicated tool. Contributions are welcome at any priority level: a well-scoped `Draft` skill that covers a narrow problem is more useful than an ambitious one that is never finished.
+
+## Candidate skills
+
+| Candidate | Scope | Priority |
+|-----------|-------|----------|
+| `nature-stats` | Statistical reporting conventions for Nature (effect sizes, confidence intervals, p-value formatting, sample size statements) | High |
+| `nature-response` | Peer-review response letters — point-by-point reply structure, tone calibration, handling major vs minor revisions | High |
+| `nature-methods` | Deep-dive Methods writing assistant — reproducibility checklist, forbidden phrases, ethical approval templates, supplementary organisation | Medium |
+| `nature-cover` | Cover letter drafting — hook paragraph, significance framing, fit-to-journal argument, ≤500-word limit | Medium |
+| `nature-review` | Writing a literature review or review article in Nature Reviews style — synthesis vs. summary, argument-led structure | Low |
+| `nature-data` | Data availability statements, repository formatting, metadata standards (FAIR principles) | Low |
+
+## High-priority candidates
+
+<AccordionGroup>
+  <Accordion title="nature-stats — Statistical reporting conventions">
+    Statistical reporting is one of the most error-prone parts of a *Nature* manuscript. Reviewers and editors routinely flag inconsistent p-value thresholds, missing effect sizes, and ambiguous sample size descriptions.
+
+    `nature-stats` would enforce the specific conventions *Nature*-family journals require:
+
+    - **Effect sizes** — require Cohen's *d*, η², or equivalent alongside every inferential test; flag results that report only a test statistic and p-value
+    - **Confidence intervals** — mandate 95% CI for all primary outcomes; enforce the format `mean ± SD (95% CI: lower–upper)` rather than `mean ± SE`
+    - **p-value formatting** — apply the *Nature* threshold ladder: report exact values to two significant figures for p > 0.001; use `p < 0.001` below that threshold; never write `p = 0.000`
+    - **Sample size statements** — require *n* to be defined at first use in Results with units (cells, participants, replicates); flag statements like "a large cohort" that avoid committing to a number
+    - **Multiple comparisons** — detect when multiple tests are run and prompt for a correction method (Bonferroni, FDR, etc.) if none is stated
+    - **Reproducibility language** — distinguish between biological replicates and technical replicates; enforce explicit labelling of each
+
+    The trigger would activate when a user submits a Results section or a statistics table and asks for a review of the statistical reporting.
+  </Accordion>
+
+  <Accordion title="nature-response — Peer-review response letters">
+    Peer-review response letters are structurally and tonally distinct from manuscript prose, yet most authors approach them without a framework. Poor responses — dismissive, disorganised, or inconsistently scoped — are a common cause of rejection at the revision stage.
+
+    `nature-response` would provide a point-by-point structure and tone calibration system:
+
+    - **Point-by-point format** — each reviewer comment gets its own numbered block with three sub-sections: *Summary of the concern*, *Response*, and *Changes made* (with manuscript line numbers)
+    - **Tone calibration** — maintain a neutral, collegial register regardless of how the reviewer phrased their comment; provide rewrites that de-escalate adversarial framing without being sycophantic
+    - **Major vs. minor revisions** — apply different depth conventions: major revisions require a full explanation of the experimental or analytical change made; minor revisions require only a one-sentence acknowledgement and a pointer to the revised text
+    - **Refusal handling** — for cases where a reviewer's request is scientifically unjustified, provide polite but firm language for declining the change while offering a compromise where possible
+    - **Cross-reviewer consistency** — detect when two reviewers have made conflicting requests and flag the conflict for the author to resolve before drafting the response
+    - **Cover letter for resubmission** — generate a one-paragraph summary of the major changes for the editor, separate from the detailed reviewer response
+
+    The trigger would activate when a user provides reviewer comments and asks for help drafting a response letter.
+  </Accordion>
+</AccordionGroup>
+
+## Medium and low priority candidates
+
+**Medium priority**
+
+- **`nature-methods`** — A Methods section writing assistant focused on reproducibility. Would enforce *Nature*'s requirement that methods be detailed enough for independent replication, flag forbidden vague phrases ("standard conditions", "as previously described"), generate ethical approval statement templates, and structure supplementary methods sections.
+
+- **`nature-cover`** — Cover letter drafting constrained to ≤500 words. Would enforce the four-paragraph structure *Nature* editors expect: hook (the finding in one sentence), significance (why it matters to the field), fit-to-journal (why *Nature* is the right venue), and logistics (author list, conflicts, data availability). Would flag cover letters that oversell findings relative to the manuscript abstract.
+
+**Low priority**
+
+- **`nature-review`** — A writing assistant for review articles and literature reviews in *Nature Reviews*-family journals. Would enforce argument-led (not chronological) structure, require a synthesis paragraph at the end of each section, and distinguish between a primary review article and a perspective or comment.
+
+- **`nature-data`** — Generates and validates Data Availability Statements. Would produce compliant statements for all major repositories (Zenodo, Figshare, GEO, SRA, UK Biobank), enforce FAIR-principles metadata requirements, and flag manuscripts that mention data without a corresponding availability statement.
+
+<Card
+  title="Ready to build one of these?"
+  icon="hammer"
+  href="/contributing/adding-a-skill"
+>
+  Follow the step-by-step contribution guide to create a new skill directory, write the SKILL.md frontmatter, and register it in the skill index.
+</Card>
+
+<Note>
+Contributions, corrections, and new candidate skill proposals are tracked on GitHub: [github.com/Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)
+</Note>

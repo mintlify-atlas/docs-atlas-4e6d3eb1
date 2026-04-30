@@ -1,133 +1,55 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Nature Skills: Claude AI for Academic Research"
+description: "Nature Skills provides Claude AI skill files for producing Nature-journal-standard scientific figures and manuscript prose. Install once, use everywhere."
 ---
 
-## Setting up
+Nature Skills is an open-source collection of Claude AI skills for academic researchers. Each skill encodes rules derived from primary sources — published *Nature* papers, journal author guidelines, and structured writing curricula — and delivers immediately usable output: copy-paste-ready prose or a publication-quality `.svg` figure.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Add your first Nature skill to Claude in under 5 minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="nature-figure" icon="chart-bar" href="/nature-figure/overview">
+    Create publication-ready matplotlib figures matching Nature visual standards
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="nature-polishing" icon="pen-nib" href="/nature-polishing/overview">
+    Polish academic prose to Nature journal conventions with a 12-step workflow
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Contributing" icon="code-branch" href="/contributing/adding-a-skill">
+    Add a new skill or extend an existing one
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is a Nature Skill?
 
-Everything you need to create world-class documentation.
+Each skill is a `SKILL.md` file that Claude loads automatically when you describe your task. The skill injects a curated rule set — typography standards, sentence length constraints, citation conventions — so Claude applies them consistently without you having to re-explain them every session.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="nature-figure" icon="image" href="/nature-figure/overview">
+    **Status: Stable** — matplotlib figures with Nature typography, semantic colour palettes, SVG/PDF export, and anti-redundancy panel architecture
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="nature-polishing" icon="spell-check" href="/nature-polishing/overview">
+    **Status: Stable** — 25 rules across sentence structure, section tense, vocabulary, citation integrity, and British English
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Make your content agent ready
+## Core philosophy
 
-Make your docs work for humans and AI agents alike.
+<Steps>
+  <Step title="Primary sources only">
+    Every rule is derived from published *Nature* content or official journal guidelines — not general style preference or intuition.
+  </Step>
+  <Step title="Explicit over implicit">
+    Every rule is stated with a rationale, so you understand why and can override when your domain requires it.
+  </Step>
+  <Step title="Output-first">
+    Each skill returns something immediately usable: copy-paste prose, an `.svg` figure file, or a concrete recommendation. No intermediate planning documents.
+  </Step>
+  <Step title="Extensible by design">
+    Skills are self-contained directories. Adding a new skill requires no changes to existing ones.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Nature Skills works with any Claude-based interface that supports skill loading — including Claude.ai Projects, Claude Code, and any MCP-compatible client.
+</Note>

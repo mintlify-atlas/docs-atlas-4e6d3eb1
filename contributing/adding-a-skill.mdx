@@ -1,0 +1,96 @@
+---
+title: "How to add a new skill to the Nature Skills collection"
+description: "Create a new Nature skill: directory structure, SKILL.md frontmatter template, README format, status labels, and registering in the skill index."
+---
+
+Nature Skills is built on an extensible architecture: every skill lives in its own self-contained directory with no coupling to other skills. Adding a new skill means creating a folder, writing two files, and registering a row in the root index — no changes to existing skills are ever required.
+
+<Steps>
+  <Step title="Create the skill directory">
+    Inside the repository root, create a directory named after your topic:
+
+    ```bash
+    mkdir nature-<topic>
+    ```
+
+    The `nature-` prefix is mandatory and signals that the skill targets *Nature*-journal conventions. Choose a short, lowercase noun for `<topic>` (e.g., `nature-stats`, `nature-cover`, `nature-methods`). Hyphens are allowed; underscores are not.
+  </Step>
+
+  <Step title="Add the required files">
+    Every skill directory must contain at minimum the following files:
+
+    | File | Required | Purpose |
+    |------|----------|---------|
+    | `SKILL.md` | Yes | Frontmatter (`name`, `description`, `trigger`) + rules + workflow; loaded by Claude automatically |
+    | `README.md` | Yes | Human-readable reference written in full English |
+    | `references/*.md` | Recommended for complex skills | Modular rule files (e.g., `api.md`, `design-theory.md`, `tutorials.md`, `chart-types.md`) |
+
+    Simple skills (fewer than ~25 rules) can keep everything in `SKILL.md` and `README.md`. Complex skills — like `nature-figure`, which has five reference files — should split rules into focused `references/` modules so Claude can load only what it needs.
+  </Step>
+
+  <Step title="Write SKILL.md">
+    `SKILL.md` is the file Claude loads automatically when a trigger matches. It must begin with valid YAML frontmatter followed by the skill's rules and workflow in plain Markdown.
+
+    **Frontmatter template:**
+
+    ```yaml
+    ---
+    name: nature-<topic>
+    description: >-
+      One-sentence description. Include output format and primary use case.
+    version: 1.0.0
+    author: Derived from [source]
+    trigger: When the user asks to [action] in the context of [domain]
+    ---
+    ```
+
+    After the frontmatter, structure the body as:
+    - A numbered list of rules (each with a rationale)
+    - A step-by-step workflow Claude must follow on every invocation
+    - Edge-case handling notes
+
+    Keep each rule atomic — one behaviour per rule — so Claude can apply or skip it independently depending on context.
+  </Step>
+
+  <Step title="Write README.md">
+    `README.md` is the human-readable companion to `SKILL.md`. It is not loaded by Claude; it is for contributors and users browsing the repository.
+
+    A well-formed `README.md` includes:
+    - **What it does** — one-paragraph summary of the skill's output and scope
+    - **Built from** — the primary sources the rules were derived from (paper titles, journal guidelines, curriculum names)
+    - **Key rules enforced** — a table or list of the most important rules, with the specific behaviour each enforces
+    - **Reference files** — a directory tree if `references/` exists
+    - **Supported output types** — what the skill can produce (e.g., chart types, prose sections, document structures)
+  </Step>
+
+  <Step title="Register in the root README.md skill index">
+    Open the root `README.md` and add a row to the **Skill index** table:
+
+    ```markdown
+    | [`nature-<topic>`](nature-<topic>/README.md) | Draft | One-line purpose | "trigger keyword one", "trigger keyword two" |
+    ```
+
+    Set the initial status to `Draft` unless you have already tested the skill on real academic content. Use the status labels defined below to decide when to promote it.
+  </Step>
+</Steps>
+
+## Skill status labels
+
+| Label | Meaning |
+|-------|---------|
+| `Draft` | Rules defined; not yet tested on real examples |
+| `Beta` | Tested on examples; edge cases may remain |
+| `Stable` | Validated on real academic content; rules are settled |
+
+Promote a skill from `Draft` → `Beta` after you have run it on at least three real inputs and verified the output matches *Nature* conventions. Promote from `Beta` → `Stable` once you have addressed all discovered edge cases and the rule set has not changed in two or more iterations.
+
+<Tip>
+Derive rules from primary sources — published *Nature* papers, official journal author guidelines, and structured academic writing curricula — rather than from general style intuition. Rules grounded in real *Nature* content are more precise, easier to verify, and more defensible when challenged. If a rule cannot be traced back to a specific source, it should not be in the skill.
+</Tip>
+
+<Note>
+For concrete examples of what a complete, production-quality skill looks like, refer to the two stable reference implementations:
+
+- [nature-figure overview](/nature-figure/overview) — a complex skill with five modular reference files covering typography, colour palette, chart types, layout rules, and tutorials
+- [nature-polishing overview](/nature-polishing/overview) — a focused skill that encodes 25 rules and a 12-step workflow entirely within a single `SKILL.md`
+</Note>

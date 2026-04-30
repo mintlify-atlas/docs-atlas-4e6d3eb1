@@ -1,0 +1,71 @@
+{
+  "projectType": "general",
+  "projectName": "Nature Skills",
+  "projectDescription": "A collection of Claude AI skills for producing academic work at Nature-journal standard, covering scientific figures and manuscript prose polishing.",
+  "theme": "willow",
+  "primaryColor": "#0F4D92",
+  "lightColor": "#3775BA",
+  "darkColor": "#062B55",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "nature-figure",
+            "pages": [
+              "nature-figure/overview",
+              "nature-figure/color-palette",
+              "nature-figure/chart-types",
+              "nature-figure/layout-rules",
+              "nature-figure/tutorials"
+            ]
+          },
+          {
+            "group": "nature-polishing",
+            "pages": [
+              "nature-polishing/overview",
+              "nature-polishing/writing-rules",
+              "nature-polishing/workflow",
+              "nature-polishing/style-conventions"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/adding-a-skill",
+              "contributing/roadmap"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Publication-ready matplotlib figures matching Nature journal visual standards",
+    "Academic prose polishing with 25 rules derived from Nature papers",
+    "12-step polishing workflow from sentence split to plain-text output",
+    "Semantic color palette system for scientific figures (PALETTE and NMI Pastel variants)",
+    "Support for 11+ chart types: bars, heatmaps, radar, scatter, GridSpec multi-panel",
+    "British English enforcement and section-aware tense rules",
+    "Overclaim detection and hedging calibration for manuscript integrity",
+    "Extensible skill architecture — each skill is self-contained in its own directory"
+  ],
+  "publicApiSurface": [
+    "nature-figure SKILL.md — trigger: 'Nature figure', 'publication plot', 'scientific figure'",
+    "nature-polishing SKILL.md — trigger: 'Nature style', 'polish', 'academic writing'",
+    "PALETTE — semantic color mapping for matplotlib figures",
+    "PALETTE_NMI_PASTEL — low-saturation palette for Nature Machine Intelligence-style layouts",
+    "make_trend() — helper function for trend/line plots",
+    "make_heatmap() — helper function for sequential heatmaps",
+    "luminance_text_color() — contrast-safe in-cell text color picker",
+    "12-step polishing workflow (sentence split → section ID → hourglass → tense → edit → vocabulary → template → citation → house style → overclaim → proofread → output)"
+  ]
+}

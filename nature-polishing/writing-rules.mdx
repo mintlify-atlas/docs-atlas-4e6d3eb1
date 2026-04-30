@@ -1,0 +1,296 @@
+---
+title: "Complete reference: all 25 Nature prose writing rules"
+description: "Full reference for all 25 nature-polishing rules: sentence length, cohesion, section tense, hedging, vocabulary, citation attribution, and overclaim detection."
+---
+
+The 25 rules are organised into six groups. Together they govern every aspect of *Nature*-style prose, from the length of individual sentences to the ethics of AI-assisted writing. Expand each accordion for the full rule set, tables, and examples drawn directly from the skill source.
+
+<AccordionGroup>
+  <Accordion title="Sentence length and structure (Rules 1, 2, 3, 4, 5)">
+    ### Rule 1 — Sentence length ≤ 30 words
+
+    Every sentence in the polished output must be ≤ 30 words and span no more than two lines at standard formatting. This applies to every single sentence — not just most of them. The most common failure is that the last sentence absorbs leftover content and becomes too long.
+
+    **Enforcement algorithm (apply to all output text):**
+
+    1. After drafting the polished text, count the words of each sentence individually.
+    2. If any sentence exceeds 20 words, split it — extract subordinate information into a new sentence.
+    3. Re-count. Iterate until all sentences are ≤ 30 words.
+    4. The last sentence receives the same scrutiny as the first. If the last sentence is the longest, the split has failed — redistribute content.
+    5. Input length does not dictate output sentence count. A long Chinese paragraph may yield many short English sentences. Never compress multiple propositions into one sentence to "keep it concise."
+
+    ### Rule 2 — Cohesion variety
+
+    No more than one demonstrative sentence (This/These/Such) per paragraph. Rotate between these strategies:
+
+    | Strategy | Example | When to use |
+    |----------|---------|-------------|
+    | Restate the subject | "The resulting serial sections exhibit inherent spatial asymmetry. Such asymmetry makes pixel-level alignment unattainable." | When the preceding sentence has a clear noun to reference |
+    | Adverbial connective | "PAS captures only one dimension of the pathology. Therefore, special stains are essential." | When the relationship is causal or contrastive |
+    | Pronoun reference (he/it/they) | "Pathologists employ a panel of histochemical stains. Each targets a distinct feature." | When the antecedent is unambiguous |
+    | Definite article + noun | "The renal biopsy specimen is small. The limited tissue complicates multi-modal analysis." | When you can name the concept rather than point to it |
+    | Demonstrative + noun | "This heterogeneity makes IgAN an ideal test case." | Use sparingly — the noun must carry the meaning |
+    | Participle opener | "These features span multiple scales. Taken together, they provide a composite assessment." | For summarising multiple preceding sentences |
+    | "Such" as modifier | "Such lesions resist standard quantification." | More formal than "these" |
+    | Zero-connective (juxtaposition) | "The renal biopsy specimen is small. Multiple rounds of sectioning deplete available tissue." | Consecutive sentences with logical flow need no connective |
+
+    ### Rule 3 — One proposition per sentence
+
+    Never compress a main clause + participial phrase + enumeration list into a single sentence.
+
+    - If a sentence has a main verb **and** a participial phrase (enabling, revealing, thereby) **and** an "including" list — it is overloaded; split it.
+    - When enumerating items (A, B and C), do not attach them to a sentence that already has a full proposition. Give them their own sentence.
+
+    **Before (failed — last sentence 38 words):**
+    > PAS, Masson's trichrome, PAM and H&E each interrogate distinct pathological dimensions, including basement membrane lesions, collagen deposition and cellular infiltration, enabling a composite assessment of tissue damage.
+
+    **After (correct — all sentences ≤ 20 words):**
+    > PAS, Masson's trichrome, PAM and H&E target distinct pathological features. Together, they reveal basement membrane lesions, collagen deposition and cellular infiltration to provide a composite assessment of tissue damage.
+
+    ### Rule 4 — Information density
+
+    Every sentence must carry weight. Remove filler phrases:
+    - "It is well known that…"
+    - "As a matter of fact…"
+    - "It is worth noting that…"
+
+    Replace each with a direct statement.
+
+    ### Rule 5 — Active voice and sentence architecture
+
+    **Preferred structures:**
+    - Active voice with a concrete subject: "We show that…" not "It was shown that…"
+    - Complex sentences with subordinate clauses for precision, not decoration
+    - Front-load the main point; place conditions and qualifiers after
+
+    **Pattern templates from Nature papers:**
+
+    | Pattern | Example |
+    |---------|---------|
+    | `[Agent] [strong verb] that [finding], [participial phrase].` | We show that X regulates Y, thereby enhancing Z. |
+    | `Although [prior work/assumption], [gap/limitation].` | Although equilibrium condensation models explain some properties, they do not explain the emergence of three classes. |
+    | `Here we [verb] that [key finding].` | Here we show that the electrode DOS plays a central role. |
+    | `Using [method], we [action verb] that [result].` | Using atomically layered heterostructures, we tune the DOS and measure ET kinetics. |
+  </Accordion>
+
+  <Accordion title="Paper structure (Rules 6, 7)">
+    ### Rule 6 — Hourglass pattern
+
+    Scientific papers mirror an hourglass shape:
+
+    - **Opening broadly** → narrow to specific question, hypothesis, methods, results
+    - **Widen again** in Discussion/Conclusion, connecting back to existing literature
+
+    When polishing, ensure:
+    - Introduction paragraphs flow from broad context → specific gap → "Here we…"
+    - Discussion/Conclusion paragraphs flow from specific findings → broader implications
+
+    This is the "zoom in / zoom out" pattern.
+
+    ### Rule 7 — Writing order ≠ reading order
+
+    Draft sections in this order to produce the clearest paper:
+
+    | Step | Section |
+    |------|---------|
+    | 1 | Results — start with data and figures |
+    | 2 | Introduction (and Conclusion) |
+    | 3 | Title |
+    | 4 | Authors |
+    | 5 | Discussion |
+    | 6 | Materials and Methods |
+    | 7 | Abstract — last, because it is a mini-paper |
+
+    The reader's logic follows a different path: relevance scan (title, abstract, figures) → what is new (introduction, gap) → do I trust it (methods) → can I reuse it (methods, supplementary) → what does it mean (discussion, conclusion).
+
+    > The writer should have no mystery; the reader should have one.
+  </Accordion>
+
+  <Accordion title="Section-specific rules (Rules 8, 9, 10, 11)">
+    ### Rule 8 — Introduction: four questions
+
+    An Introduction must answer four questions:
+
+    1. What is already known about the research topic?
+    2. What questions remain to be addressed?
+    3. What specific questions does the author pose?
+    4. How does the author intend to address these questions?
+
+    An Introduction must also do two things implicitly:
+    - Tell the reader **why this work is important** and briefly what you have done
+    - Explain **what gap it fills** and why the gap matters
+
+    **What NOT to do in an Introduction:**
+    - Do not summarise the results
+    - Do not summarise the conclusions
+
+    ### Rule 9 — Results: data summary only
+
+    The Results section summarises data collected to address the problem outlined in the Introduction.
+
+    **Required features:**
+    - Mainly **past tense**: was detected, increased, showed, enabled, achieved
+    - Include objects and conditions: in rats, in volunteers, during exercise, within 2 h
+    - Include quantitative information: AUC of 0.84, 14-fold activation, within 1 minute
+    - Good use of statistics — use sparingly and correctly
+
+    **What to avoid:**
+    - Do not repeat what the figure already shows in words
+    - Do not interpret or discuss mechanism (that belongs in Discussion)
+    - Use supplementary data sparingly
+
+    ### Rule 10 — Discussion: interpret, not repeat
+
+    > Results = what we observed. Discussion = how we understand it, and when it may fail.
+
+    Discussion sentences use distinct language patterns:
+
+    | Function | Language pattern |
+    |----------|-----------------|
+    | Hedging | may, might, could, suggests, indicates |
+    | Cause or mechanism | because, owing to, likely due to, reflects |
+    | Generalisation or application | may facilitate, could support, offers a route toward |
+    | Limitation or failure condition | may fail when, a limitation is, further validation is needed |
+
+    The Discussion must address: how your work fits within the broader field; what it has added to understanding; who should be credited for earlier work; whether your findings require re-evaluation of earlier results.
+
+    ### Rule 11 — Methods: reproducibility standard
+
+    Good methods writing is **specific, complete, and transparent**. Another group must be able to replicate your results from the Methods section alone.
+
+    **Must specify:** materials and conditions (cell line name and source, medium composition, temperature, CO₂, duration); key parameters (instrument model, software name and version); controls and replicates; data processing and statistical analysis; ethical approval details (approval number, informed consent, inclusion criteria, sample source, anonymisation procedure).
+
+    **Seven forbidden vague phrases:**
+
+    | Forbidden phrase | What it must specify instead |
+    |-----------------|------------------------------|
+    | "under standard conditions" | exact temperature, medium, time, cell line |
+    | "using routine methods" | specific protocol with reference or details |
+    | "data were analyzed statistically" | which test, which software, which version |
+    | "differences were significant" | p-value, test used, effect size |
+    | "samples were randomly assigned" | actual randomisation method |
+    | "the method was validated" | what validation, against what standard |
+    | "analyzed with standard software" | software name and version |
+  </Accordion>
+
+  <Accordion title="Hedging and vocabulary (Rules 12, 13, 14)">
+    ### Rule 12 — Hedging three-level calibration
+
+    Match the strength of claims to the level of evidence:
+
+    | Evidence level | Verbs to use |
+    |---------------|-------------|
+    | **Strong** — experimental demonstration | demonstrate, show, establish, reveal, identify |
+    | **Moderate** — consistent with interpretation | suggest, indicate, are consistent with, support the view that |
+    | **Speculative** — hypothesis or extrapolation | may reflect, probably, could, seem to, appears to |
+
+    ### Rule 13 — Vocabulary upgrade
+
+    Replace weak or vague verbs and adjectives with precise scientific alternatives:
+
+    | Avoid | Use instead |
+    |-------|-------------|
+    | look at | examine, investigate, probe |
+    | find out | determine, establish |
+    | big/large | substantial, considerable, extensive |
+    | very important | critical, essential, central |
+    | makes | generates, produces, yields, drives |
+    | use | employ, utilise, leverage |
+    | get | obtain, achieve, attain |
+    | change | modulate, alter, shift, vary |
+    | help | facilitate, promote, enable, enhance |
+    | cause | induce, trigger, drive, underlie |
+
+    ### Rule 14 — Connectives and transitions
+
+    Use connectives in this order of *Nature* frequency:
+
+    | Function | Connectives |
+    |----------|-------------|
+    | Contrast | however, although, in contrast, whereas, despite, nevertheless |
+    | Addition | furthermore, moreover, additionally, in addition |
+    | Consequence | thereby, consequently, thus, hence, as a result |
+    | Emphasis | notably, remarkably, importantly |
+    | Qualification | approximately, roughly, nearly, about |
+  </Accordion>
+
+  <Accordion title="Title, conclusion, and abstract (Rules 15, 16, 17)">
+    ### Rule 15 — Title conventions
+
+    A good *Nature*-style title:
+    - Avoids technical jargon
+    - Is easily searchable (contains the right keywords)
+    - Is substantiated by data
+    - Sparks curiosity **with credibility** — the hook creates a curiosity gap, but the title remains defensible by data
+    - Stays within ≤ 75 characters including spaces
+
+    **Good example:** "Gene expression signatures of human cell and tissue longevity" — searchable keywords, focus word "signatures" signals a pattern-based finding without overclaiming.
+
+    **Title types to avoid:**
+
+    | Type | Example |
+    |------|---------|
+    | Vague or generic | "Research on Animals," "Observations on Various Phenomena" |
+    | Overly complex or technical | "An Analysis of Phylogenetic Relationships Among Eukaryotic Organisms" |
+    | Unprofessional hooks | Words that undermine credibility or bias editors |
+
+    ### Rule 16 — Abstract framework (five-move mini-paper)
+
+    The abstract is a mini-paper: Context/problem → gap/objective → approach → key results + implication.
+
+    **Template:**
+
+    ```
+    "[Topic] remains challenging due to [gap/problem]."
+    "Here, we [approach] to [objective]."
+    "We develop/introduce [method/system] by [how]."
+    "We show that [key result, with number]."
+    "These findings enable [implication/application]."
+    ```
+
+    Nature limit: summary paragraph ideally ≤ 200 words.
+
+    ### Rule 17 — Conclusion three-part structure
+
+    When polishing conclusion paragraphs, enforce three parts:
+
+    1. **Restate central contribution** — 1 sentence: what was done, what was solved
+    2. **Summarise key evidence** — 1–2 sentences: the most critical result
+    3. **Implication + boundary** — meaning and scope of applicability/limitations; **never** introduce new data
+
+    Always perform overclaim detection (Rule 23) at this stage.
+  </Accordion>
+
+  <Accordion title="Citation and attribution (Rules 18, 19, 20)">
+    ### Rule 18 — Four citation types
+
+    Every citation falls into one of four categories, each requiring explicit attribution:
+
+    | Type | Template phrasing |
+    |------|------------------|
+    | **A. Support** | "Previous studies have shown that… (cite)." / "It is well established that… (cite)." |
+    | **B. Borrow** | "Following the protocol of X (cite), we…" / "Building on the framework proposed by X (cite), we…" / "Inspired by X (cite), we…" |
+    | **C. Contrast / Positioning** | "Unlike X (cite), our method…" / "X (cite) reported…; here we extend by…" / "Compared with X (cite), we…" |
+    | **D. Reproduce / Adapt** | "Reproduced/adapted from X (cite) with permission." / "Data/code were obtained from X (cite)." |
+
+    ### Rule 19 — Primary vs. secondary sources
+
+    - If you read about Paper A only through Paper B's description, Paper B is a secondary source.
+    - **Best practice:** go back to Paper A, read it yourself, then cite Paper A directly.
+    - Do not cite Paper A for a claim you have not personally verified in Paper A.
+    - If you rely only on Paper B's interpretation, cite Paper B.
+    - **Core rule:** Cite the source you actually read and verified.
+
+    Nature uses numbered citation style (less space, less disruptive to flow).
+
+    ### Rule 20 — Straw-man prohibition and what needs citing
+
+    **Do not portray prior work as generically limited.** Avoid: "Previous methods are limited and cannot provide reliable detection." Prefer: "Although previous methods have demonstrated strong analytical sensitivity under controlled conditions, their performance in dynamic environments remains insufficiently validated."
+
+    **No citation needed:** Knowledge in the public domain cited in many sources (e.g., Fourier transform).
+
+    **Must cite:** someone else's ideas, data, arguments, methods, wording, structure, images, or distinctive interpretation.
+
+    **Internet content:** Cannot assume it is in the public domain just because it is online. Most original work is now online — treat it as requiring citation.
+  </Accordion>
+</AccordionGroup>

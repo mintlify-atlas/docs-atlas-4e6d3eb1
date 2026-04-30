@@ -1,0 +1,147 @@
+---
+title: "nature-figure: Publication-ready matplotlib figures"
+description: "Create Nature-journal-standard matplotlib figures with correct typography, semantic colour palettes, SVG export, and multi-panel anti-redundancy rules."
+---
+
+The **nature-figure** skill produces publication-quality matplotlib figures that match the visual standards of *Nature*, *Nature Machine Intelligence*, and other high-impact academic venues. It codifies typography, colour policy, layout composition, and export conventions derived from production scripts used in papers published in *Nature Machine Intelligence* and top ML/bioinformatics venues, then extended with direct visual observations from a 2026 *Nature* sample spanning materials science, genomics, neuroscience, plant biology, and clinical studies.
+
+Use this skill whenever you need a static figure for a paper, slide deck, or report — not for interactive or web-first visualisations.
+
+## When to use
+
+<Tabs>
+  <Tab title="Use">
+    - Matplotlib figures for **papers, slides, or reports** targeting Nature, NeurIPS, ICLR, or similar venues
+    - Requests involving **grouped bars, trend lines, heatmaps, radar plots, multi-panel grids**, or **PDF/SVG/high-DPI** output
+    - Any mention of "Nature style", "publication figure", "paper figure", or "high-quality scientific plot"
+  </Tab>
+  <Tab title="Do not use">
+    - Plotly, Altair, Bokeh, or other interactive / web-first plotting
+    - EDA-only plots without a publication target
+    - Primary workflow is 3D, GIS, or non-matplotlib tooling
+    - Illustrator / Figma-first layout
+  </Tab>
+</Tabs>
+
+## Mandatory rcParams
+
+Apply these seven settings at the top of every script — no exceptions. The first three lines guarantee editable text in SVG/PDF output.
+
+```python
+plt.rcParams['font.family'] = 'sans-serif'
+plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+plt.rcParams['svg.fonttype'] = 'none'          # keeps text as <text> nodes, not bezier paths
+plt.rcParams['font.size'] = 16                 # 24 for large bar panels
+plt.rcParams['axes.spines.right'] = False
+plt.rcParams['axes.spines.top'] = False
+plt.rcParams['axes.linewidth'] = 2.5           # 3 for big bars, 2 for compact
+plt.rcParams['legend.frameon'] = False
+```
+
+`svg.fonttype = 'none'` is the single most important setting. Matplotlib's default (`'path'`) converts every glyph to a bezier curve, making text unselectable and impossible to re-align in Illustrator or Inkscape. With `'none'`, text stays as SVG `<text>` nodes and font substitution happens at render time.
+
+The three-font stack (`Arial` → `DejaVu Sans` → `Liberation Sans`) guarantees identical letter-spacing on macOS, Linux, and Windows.
+
+## Quick-start template
+
+```python
+import matplotlib
+matplotlib.use('Agg')                    # headless / server rendering
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+import numpy as np
+
+# ── MANDATORY ─────────────────────────────────────────────────────────────────
+plt.rcParams['font.family'] = 'sans-serif'
+plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+plt.rcParams['svg.fonttype'] = 'none'
+
+# ── Style ──────────────────────────────────────────────────────────────────────
+plt.rcParams.update({
+    'font.size': 12,
+    'axes.spines.right': False,
+    'axes.spines.top': False,
+    'axes.linewidth': 2.0,
+    'legend.frameon': False,
+    'xtick.major.width': 1.5,
+    'ytick.major.width': 1.5,
+})
+
+# ── Figure ──────────────────────────────────────────────────────────────────────
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.spines['bottom'].set_linewidth(2)
+ax.spines['left'].set_linewidth(2)
+
+# ... your plot code ...
+
+fig.tight_layout(pad=2)
+fig.savefig('output.svg', bbox_inches='tight')
+fig.savefig('output.png', dpi=300, bbox_inches='tight')
+plt.close(fig)
+```
+
+## Figure archetypes
+
+Start every figure by classifying it into one of four archetypes. This determines the layout strategy before any code is written.
+
+| Archetype | Description | Layout signal |
+|-----------|-------------|---------------|
+| **Quantitative grid** | Several metrics compared across methods, equal panel weight | Wide canvas, 3–4 metric columns + legend panel |
+| **Schematic-led composite** | One mechanism or fabrication story leads; supporting quant panels validate below | Hero panel takes 45–60% of height; support plots reuse softened palette |
+| **Image plate + quant** | Microscopy or fluorescence tiles on black, supplemented by a quant panel | Black only inside the image plate region; keep scale bars high-contrast |
+| **Asymmetric mixed-modality** | One conceptually central panel spans multiple grid cells; supporting plots are unequal in size | Do not normalise every subplot to the same size |
+
+## Nature 2026 page archetypes
+
+These five layout patterns were observed directly from a 2026 *Nature* sample and are encoded as actionable rules in the skill. Read `references/nature-2026-observations.md` in the repository for full per-archetype detail.
+
+| Archetype | Layout signal | Key rule |
+|-----------|---------------|----------|
+| **Schematic-led composite** | Hero schematic takes 45–60% of height; smaller quant panels below | Reuse the schematic's physical palette in the support plots; do not switch to generic method colours |
+| **Dark image plate** | Repeated black tiles; fluorescent accent channels (cyan + magenta) | Black only inside the plate cells; keep scale bars, gutters, and channel labels high-contrast white |
+| **Clinical triptych** | Top row: longitudinal lines; middle: forest plots; bottom: summary bars | Three columns must be semantically parallel; one shared legend strip above the row |
+| **Dense categorical** | Filled area panels with direct labels; consistent axis limits across the grid | Use hatching or texture when neighbouring fills are close in luminance; prefer embedded labels over a detached mega-legend |
+| **Asymmetric hero** | One dominant panel spans multiple GridSpec cells; support plots are unequal in size | Do not normalise all panels to the same size if the science does not have equal importance |
+
+**Cross-cutting rules from the 2026 sample:**
+- Panel labels are small bold lowercase letters near the top-left corner — not large decorative badges
+- Figure pages are narrative, not dashboard-like. A dominant panel is expected
+- Background discipline matters more than ornament: white for charts, black only for image plates
+- Saturated colours are used sparingly — usually for a true experimental channel or a highlighted subgroup
+- Gutters are slightly larger when dark panels touch light panels or when modalities change
+
+## Reproduction checklist
+
+<Note>
+Before saving any figure, confirm every item below:
+
+- [ ] **Lines 1–3**: `font.family`, `font.sans-serif` (three fonts), `svg.fonttype = 'none'`
+- [ ] Primary output is **SVG** (`bbox_inches='tight'`)
+- [ ] Right and top spines off; `legend.frameon = False`
+- [ ] Font size ≥ 12 base (24 for large bar panels)
+- [ ] Colors come from one coherent palette system: either semantic `PALETTE` or unified `PALETTE_NMI_PASTEL`
+- [ ] Related model sizes / variants share a hue family; do not assign unrelated saturated colors to siblings
+- [ ] Green / red reserved for gains, drops, thresholds, or truly signed semantics
+- [ ] Y-limits tightened to data range
+- [ ] Multi-panel figures: each panel answers a **different** question (anti-redundancy checklist passed)
+- [ ] Panel labels (`a`, `b`, `c`) in bold 20–22 pt via `transAxes`
+- [ ] `tight_layout(pad=2)` before save
+- [ ] `plt.close(fig)` after save
+</Note>
+
+## Explore the skill
+
+<CardGroup cols={2}>
+  <Card title="Colour palette" icon="palette" href="/nature-figure/color-palette">
+    Semantic PALETTE and low-saturation NMI Pastel palette for multi-panel layouts
+  </Card>
+  <Card title="Chart types" icon="chart-bar" href="/nature-figure/chart-types">
+    Grouped bar, heatmap, radar, scatter, 3D sphere, GridSpec multi-panel, and more
+  </Card>
+  <Card title="Layout rules" icon="ruler" href="/nature-figure/layout-rules">
+    Figure sizing, font hierarchy, panel labels, spines, and legend placement
+  </Card>
+  <Card title="Tutorials" icon="graduation-cap" href="/nature-figure/tutorials">
+    End-to-end walkthroughs for bars, trends, heatmaps, and multi-panel figures
+  </Card>
+</CardGroup>

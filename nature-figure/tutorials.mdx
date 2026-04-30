@@ -1,0 +1,314 @@
+---
+title: "Nature figure tutorials: bars, trends, heatmaps, GridSpec"
+description: "Complete runnable Python scripts for grouped bar charts, trend line plots, heatmaps, and multi-panel GridSpec figures following Nature matplotlib conventions."
+---
+
+The four tutorials below are complete, self-contained Python scripts. Each includes all mandatory rcParams at the top, follows the layout and colour rules described in the rest of this skill, and produces SVG + PNG output ready for submission. Copy any tutorial into a fresh script and replace the placeholder data with your own.
+
+<Tabs>
+  <Tab title="Grouped bar chart">
+    **Goal**: Compare several methods across multiple metrics. Each metric gets its own panel. The last panel is legend-only. Methods belong to two related families (baselines in cool blue-grey, proposed variants in lilac-rose), so `PALETTE_NMI_PASTEL` is used.
+
+    ```python
+    import os
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from matplotlib import gridspec
+
+    # ── MANDATORY ─────────────────────────────────────────────────────────────
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+    plt.rcParams['svg.fonttype'] = 'none'
+
+    # ── Style ──────────────────────────────────────────────────────────────────
+    plt.rcParams['font.size'] = 24
+    plt.rcParams['axes.spines.right'] = False
+    plt.rcParams['axes.spines.top'] = False
+    plt.rcParams['axes.linewidth'] = 3
+    plt.rcParams['legend.frameon'] = False
+
+    # ── Data ──────────────────────────────────────────────────────────────────
+    methods = ['ResNet1d18', 'ResNet1d34', 'ECGFounder', 'CSFM-Tiny', 'CSFM-Base', 'CSFM-Large']
+    colors  = ['#484878', '#7884B4', '#B4C0E4', '#E4E4F0', '#E4CCD8', '#F0C0CC']
+    metrics = ['Metric 1', 'Metric 2', 'Metric 3']
+    mean = {
+        'Metric 1': np.array([0.81, 0.83, 0.86, 0.89, 0.91, 0.92]),
+        'Metric 2': np.array([0.63, 0.67, 0.71, 0.74, 0.77, 0.79]),
+        'Metric 3': np.array([0.41, 0.45, 0.49, 0.53, 0.56, 0.58]),
+    }
+    std = {k: v * 0.03 for k, v in mean.items()}
+
+    # ── Figure ────────────────────────────────────────────────────────────────
+    fig = plt.figure(figsize=(28, 6))
+    gs = gridspec.GridSpec(1, len(metrics) + 1)  # +1 for legend panel
+
+    handles, labels = None, None
+    for col, metric in enumerate(metrics):
+        ax = fig.add_subplot(gs[col])
+        bars = ax.bar(
+            range(len(methods)),
+            mean[metric],
+            yerr=std[metric],
+            capsize=5,
+            color=colors,
+            label=methods,
+            error_kw={'elinewidth': 2, 'capthick': 2},
+        )
+        if col == 0:
+            handles, labels = ax.get_legend_handles_labels()
+        ax.set_xticks([])
+        y_vals = mean[metric]
+        margin = (y_vals.max() - y_vals.min()) * 0.15
+        ax.set_ylim([y_vals.min() - margin, y_vals.max() + margin])
+        ax.set_ylabel(metric, fontsize=32)
+        ax.spines['bottom'].set_linewidth(3)
+        ax.spines['left'].set_linewidth(3)
+
+    # Legend-only panel
+    ax_leg = fig.add_subplot(gs[-1])
+    ax_leg.legend(handles, labels, fontsize=28, loc='center', frameon=False)
+    ax_leg.set_axis_off()
+
+    # ── Save ──────────────────────────────────────────────────────────────────
+    fig.tight_layout(pad=2)
+    os.makedirs('./figures', exist_ok=True)
+    fig.savefig('./figures/comparison.svg', bbox_inches='tight')
+    fig.savefig('./figures/comparison.png', dpi=300, bbox_inches='tight')
+    plt.close(fig)
+    ```
+  </Tab>
+
+  <Tab title="Trend / line plot">
+    **Goal**: Two trend panels (training and validation curves) for multiple methods, plus a shared legend-only third panel. Methods use the NMI Pastel family for visual unity.
+
+    ```python
+    import os
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    # ── MANDATORY ─────────────────────────────────────────────────────────────
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+    plt.rcParams['svg.fonttype'] = 'none'
+
+    # ── Style ──────────────────────────────────────────────────────────────────
+    plt.rcParams['font.size'] = 15
+    plt.rcParams['axes.spines.right'] = False
+    plt.rcParams['axes.spines.top'] = False
+    plt.rcParams['axes.linewidth'] = 2
+    plt.rcParams['legend.frameon'] = False
+
+    # ── Data ──────────────────────────────────────────────────────────────────
+    methods = ['Baseline', 'CSFM-Tiny', 'CSFM-Base', 'CSFM-Large']
+    colors  = ['#7884B4', '#E4E4F0', '#E4CCD8', '#F0C0CC']
+    x = np.arange(0, 100, 5)
+
+    # ── Figure ────────────────────────────────────────────────────────────────
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+    for panel_idx, (ax, panel_name) in enumerate(zip(axes[:2], ['Training', 'Validation'])):
+        for method, color in zip(methods, colors):
+            y = 0.48 + 0.42 * (1 - np.exp(-x / 30)) + np.random.randn(len(x)) * 0.01
+            if method == 'Baseline':
+                y -= 0.03
+            elif method == 'CSFM-Base':
+                y += 0.02
+            elif method == 'CSFM-Large':
+                y += 0.03
+            ax.plot(x, y, color=color, lw=2.5, marker='o', markersize=6, label=method)
+        ax.set_title(panel_name, fontsize=18)
+        ax.set_xlabel('Epoch', fontsize=16)
+        ax.set_ylabel('Loss', fontsize=16)
+        ax.spines['bottom'].set_linewidth(2)
+        ax.spines['left'].set_linewidth(2)
+        if panel_idx == 0:
+            handles, labels = ax.get_legend_handles_labels()
+
+    # Legend-only panel
+    axes[2].legend(handles, labels, fontsize=14, loc='center', frameon=False)
+    axes[2].set_axis_off()
+
+    # ── Save ──────────────────────────────────────────────────────────────────
+    fig.tight_layout(pad=2)
+    os.makedirs('./figures', exist_ok=True)
+    fig.savefig('./figures/trends.svg', bbox_inches='tight')
+    fig.savefig('./figures/trends.png', dpi=300, bbox_inches='tight')
+    plt.close(fig)
+    ```
+  </Tab>
+
+  <Tab title="Heatmap">
+    **Goal**: Score matrix where positive-direction columns use `Reds` and negative-direction columns use `Blues_r`. Cell text is auto-contrasted by luminance.
+
+    ```python
+    import os
+    import numpy as np
+    import matplotlib as mpl
+    import matplotlib.pyplot as plt
+
+    # ── MANDATORY ─────────────────────────────────────────────────────────────
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+    plt.rcParams['svg.fonttype'] = 'none'
+
+    # ── Style ──────────────────────────────────────────────────────────────────
+    plt.rcParams['font.size'] = 16
+    plt.rcParams['axes.spines.right'] = False
+    plt.rcParams['axes.spines.top'] = False
+    plt.rcParams['axes.linewidth'] = 2
+    plt.rcParams['legend.frameon'] = False
+
+    # ── Data ──────────────────────────────────────────────────────────────────
+    methods = ['Method A', 'Method B', 'Method C', 'Method D']
+    metrics = ['Score (+)', 'Error (-)', 'F1 (+)', 'Loss (-)']
+    matrix  = np.array([
+        [0.88, 0.12, 0.85, 0.20],
+        [0.81, 0.18, 0.78, 0.28],
+        [0.75, 0.25, 0.72, 0.35],
+        [0.70, 0.30, 0.68, 0.40],
+    ])
+
+    # ── Figure ────────────────────────────────────────────────────────────────
+    fig, ax = plt.subplots(figsize=(10, 6))
+    n_rows, n_cols = matrix.shape
+    vmin, vmax = matrix.min(0), matrix.max(0)
+
+    for j in range(n_cols):
+        is_positive = (j % 2 == 0)
+        cmap = plt.cm.Reds if is_positive else plt.cm.Blues_r
+        cmap = cmap.copy()
+        norm = mpl.colors.Normalize(
+            vmin=0 if is_positive else vmax[j],
+            vmax=vmax[j] if is_positive else 0,
+        )
+        ax.imshow(matrix[:, j:j+1], cmap=cmap, norm=norm,
+                  aspect='auto', extent=[j-0.5, j+0.5, 0, n_rows], origin='lower')
+
+    # Cell annotations with auto-contrast text
+    for (i, j), val in np.ndenumerate(matrix):
+        is_positive = (j % 2 == 0)
+        cmap = plt.cm.Reds if is_positive else plt.cm.Blues_r
+        norm = mpl.colors.Normalize(vmin=0 if is_positive else vmax[j],
+                                     vmax=vmax[j] if is_positive else 0)
+        r, g, b, _ = cmap(norm(val))
+        lum = 0.299 * r + 0.587 * g + 0.114 * b
+        color = 'white' if lum < 0.5 else 'black'
+        ax.text(j, i + 0.5, f'{val:.2f}', ha='center', va='center',
+                fontsize=13, color=color)
+
+    ax.set_xlim(-0.5, n_cols - 0.5)
+    ax.set_xticks(np.arange(n_cols))
+    ax.set_xticklabels(metrics, rotation=30, ha='right', fontsize=14)
+    ax.tick_params(axis='x', bottom=False, top=False, length=0)
+    ax.set_yticks(np.arange(n_rows) + 0.5)
+    ax.set_yticklabels(methods, fontsize=14)
+    ax.set_frame_on(False)
+    ax.invert_yaxis()
+
+    # ── Save ──────────────────────────────────────────────────────────────────
+    fig.tight_layout(pad=2)
+    os.makedirs('./figures', exist_ok=True)
+    fig.savefig('./figures/heatmap.svg', bbox_inches='tight')
+    fig.savefig('./figures/heatmap.png', dpi=300, bbox_inches='tight')
+    plt.close(fig)
+    ```
+  </Tab>
+
+  <Tab title="Multi-panel GridSpec">
+    **Goal**: A 2-row, 4-column GridSpec figure. Top row: a narrow panel, a wide spanning panel, and a legend-only panel. Bottom row: a full-width panel. Each panel answers a different question.
+
+    ```python
+    import os
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import matplotlib.gridspec as gridspec
+
+    # ── MANDATORY ─────────────────────────────────────────────────────────────
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans', 'Liberation Sans']
+    plt.rcParams['svg.fonttype'] = 'none'
+
+    # ── Style ──────────────────────────────────────────────────────────────────
+    plt.rcParams['font.size'] = 16
+    plt.rcParams['axes.spines.right'] = False
+    plt.rcParams['axes.spines.top'] = False
+    plt.rcParams['axes.linewidth'] = 2.5
+    plt.rcParams['legend.frameon'] = False
+
+    # ── Palettes ──────────────────────────────────────────────────────────────
+    methods = ['Baseline', 'CSFM-Tiny', 'CSFM-Base', 'CSFM-Large']
+    colors  = ['#484878', '#E4E4F0', '#E4CCD8', '#F0C0CC']
+
+    # ── Figure layout ────────────────────────────────────────────────────────
+    fig = plt.figure(figsize=(36, 12))
+    gs = gridspec.GridSpec(2, 4, hspace=0.35, wspace=0.3)
+
+    ax_a      = fig.add_subplot(gs[0, 0])       # panel a: single bar
+    ax_b      = fig.add_subplot(gs[0, 1:3])     # panel b: wide trend — spans cols 1-2
+    ax_legend = fig.add_subplot(gs[0, 3])       # legend-only panel
+    ax_c      = fig.add_subplot(gs[1, :])       # panel c: full-width heatmap
+
+    # ── Panel a: bar chart ────────────────────────────────────────────────────
+    values_a = np.array([0.72, 0.81, 0.86, 0.91])
+    ax_a.bar(range(len(methods)), values_a, color=colors,
+             edgecolor='black', linewidth=1.5)
+    ax_a.set_xticks([])
+    ax_a.set_ylabel('Score', fontsize=18)
+    margin = (values_a.max() - values_a.min()) * 0.15
+    ax_a.set_ylim([values_a.min() - margin, values_a.max() + margin])
+    ax_a.text(-0.12, 1.06, 'a', transform=ax_a.transAxes,
+              fontsize=22, fontweight='bold', va='top', ha='left')
+    handles_a = [plt.Rectangle((0,0), 1, 1, color=c) for c in colors]
+
+    # ── Panel b: trend lines ──────────────────────────────────────────────────
+    x = np.arange(0, 50, 2)
+    for method, color in zip(methods, colors):
+        y = 0.5 + 0.35 * (1 - np.exp(-x / 15)) + np.random.randn(len(x)) * 0.008
+        ax_b.plot(x, y, color=color, lw=2.5, marker='o', markersize=5, label=method)
+    ax_b.set_xlabel('Epoch', fontsize=16)
+    ax_b.set_ylabel('Validation loss', fontsize=16)
+    ax_b.text(-0.05, 1.06, 'b', transform=ax_b.transAxes,
+              fontsize=22, fontweight='bold', va='top', ha='left')
+    handles_b, labels_b = ax_b.get_legend_handles_labels()
+
+    # ── Legend panel ─────────────────────────────────────────────────────────
+    ax_legend.legend(handles_b, labels_b, fontsize=20, loc='center', frameon=False)
+    ax_legend.set_axis_off()
+
+    # ── Panel c: heatmap ─────────────────────────────────────────────────────
+    import matplotlib as mpl
+    tasks   = ['Task 1', 'Task 2', 'Task 3', 'Task 4', 'Task 5', 'Task 6']
+    matrix  = np.random.uniform(0.6, 0.95, (len(methods), len(tasks)))
+    im = ax_c.imshow(matrix, cmap='YlOrRd', aspect='auto',
+                     vmin=0.55, vmax=1.0)
+    cbar = fig.colorbar(im, ax=ax_c, fraction=0.015, pad=0.02)
+    cbar.set_label('Score', fontsize=14)
+    ax_c.set_xticks(range(len(tasks)))
+    ax_c.set_xticklabels(tasks, fontsize=14)
+    ax_c.set_yticks(range(len(methods)))
+    ax_c.set_yticklabels(methods, fontsize=14)
+    ax_c.set_frame_on(False)
+    # Cell annotations
+    norm_c = mpl.colors.Normalize(vmin=0.55, vmax=1.0)
+    cm_c = plt.get_cmap('YlOrRd')
+    for (i, j), val in np.ndenumerate(matrix):
+        r, g, b, _ = cm_c(norm_c(val))
+        lum = 0.299 * r + 0.587 * g + 0.114 * b
+        ax_c.text(j, i, f'{val:.2f}', ha='center', va='center',
+                  fontsize=11, color='white' if lum < 0.5 else 'black')
+    ax_c.text(-0.02, 1.04, 'c', transform=ax_c.transAxes,
+              fontsize=22, fontweight='bold', va='top', ha='left')
+
+    # ── Save ──────────────────────────────────────────────────────────────────
+    fig.tight_layout(pad=2)
+    os.makedirs('./figures', exist_ok=True)
+    fig.savefig('./figures/multipanel.svg', bbox_inches='tight')
+    fig.savefig('./figures/multipanel.png', dpi=300, bbox_inches='tight')
+    plt.close(fig)
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+Before submitting any figure, run through the [reproduction checklist](/nature-figure/overview#reproduction-checklist) in the overview page. The most commonly missed items are `svg.fonttype = 'none'`, tightened Y-limits, and `plt.close(fig)` after save.
+</Note>
